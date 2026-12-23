@@ -1,0 +1,19 @@
+name: Feature / Rule Request
+description: Propose a new deterministic rule, ecosystem pack, or CLI enhancement.
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or gap
+      description: What real-world security flaw or workflow gap should secopt cover?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed deterministic approach
+      description: Describe how to detect/fix it with zero external deps, zero Python, and zero runtime LLM calls.
+    validations:
+      required: true

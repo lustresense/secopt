@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 300" width="1120" height="300" role="img" aria-label="secopt autofix and scaffold">
+  <defs>
+    <linearGradient id="p4_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07101F"/>
+      <stop offset="55%" stop-color="#0A1629"/>
+      <stop offset="100%" stop-color="#0D1E36"/>
+    </linearGradient>
+    <linearGradient id="p4_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CFFAFE"/>
+      <stop offset="30%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="p4_card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#11223D"/>
+      <stop offset="100%" stop-color="#0B172B"/>
+    </linearGradient>
+    <linearGradient id="p4_card_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10324C"/>
+      <stop offset="100%" stop-color="#0A1F34"/>
+    </linearGradient>
+    <linearGradient id="p4_card_pass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D312E"/>
+      <stop offset="100%" stop-color="#081E20"/>
+    </linearGradient>
+    <linearGradient id="p4_card_warn" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2E2311"/>
+      <stop offset="100%" stop-color="#1A140B"/>
+    </linearGradient>
+    <linearGradient id="p4_card_err" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#381324"/>
+      <stop offset="100%" stop-color="#1E0B15"/>
+    </linearGradient>
+    <pattern id="p4_hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#38BDF8" stroke-width="0.6" opacity="0.065"/>
+    </pattern>
+    <pattern id="p4_dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.85" fill="#67E8F9" opacity="0.10"/>
+    </pattern>
+    <marker id="p4_arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22D3EE"/>
+    </marker>
+    <marker id="p4_arr_pass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34D399"/>
+    </marker>
+    <marker id="p4_arr_warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FBBF24"/>
+    </marker>
+    <marker id="p4_arr_err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FB7185"/>
+    </marker>
+    <marker id="p4_arr_muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="300" rx="16" fill="url(#p4_bg)"/>
+  <rect width="1120" height="300" rx="16" fill="url(#p4_hatch)"/>
+  <rect width="1120" height="300" rx="16" fill="url(#p4_dots)"/>
+  <g>
+    <ellipse cx="560" cy="150" rx="291" ry="108" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.055"/>
+    <ellipse cx="560" cy="150" rx="358" ry="132" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.048"/>
+    <ellipse cx="560" cy="150" rx="425" ry="156" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.041"/>
+    <ellipse cx="560" cy="150" rx="492" ry="180" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.034"/>
+    <ellipse cx="560" cy="150" rx="560" ry="203" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.027"/>
+  </g>
+  <rect x="1" y="1" width="1118" height="298" rx="15" fill="none" stroke="#1E3A5F" stroke-width="1.3"/>
+  <rect x="9" y="9" width="1102" height="282" rx="10" fill="none" stroke="#22D3EE" stroke-width="0.6" stroke-dasharray="3 6" opacity="0.25"/>
+
+  <!-- Top Header -->
+  <g transform="translate(28, 22)">
+    <rect width="30" height="30" rx="7" fill="#0D1E36" stroke="#22D3EE" stroke-width="1" stroke-opacity="0.55"/>
+    <path d="M10.2 13 V10.2 A4.8 4.8 0 0 1 19.8 10.2 V13" fill="none" stroke="url(#p4_cyan)" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M7.8 13 H22.2 V19 C22.2 22.8 19 25.4 15 26 C11 25.4 7.8 22.8 7.8 19 Z" fill="url(#p4_cyan)"/>
+    <circle cx="15" cy="16.4" r="1.8" fill="#07101F"/>
+    <rect x="14.2" y="17.7" width="1.6" height="2.4" fill="#07101F"/>
+    <path d="M12.3 19.9 H17.7 V21.6 C17.7 22.8 16.5 23.7 15 24.2 C13.5 23.7 12.3 22.8 12.3 21.6 Z" fill="#07101F"/>
+  </g>
+  <text x="72" y="38" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700" fill="#F8FAFC">Safe Auto-Fix &amp; Hardened Templates</text>
+  <text x="72" y="55" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">secopt fix [path] [--apply]  ·  secopt scaffold --type all</text>
+  <line x1="28" y1="70" x2="1092" y2="70" stroke="#1E3A5F" stroke-width="1.1"/>
+
+  <!-- Track 1: Auto-Fix -->
+  <rect x="32" y="96" width="250" height="82" rx="10" fill="url(#p4_card_cyan)" stroke="#22D3EE" stroke-width="1.4"/>
+  <text x="157" y="131" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#F0FDFA">secopt fix</text>
+  <text x="157" y="156" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#BAE6FD">Safe deterministic patches</text>
+
+  <rect x="346" y="96" width="318" height="82" rx="10" fill="url(#p4_card)" stroke="#254C78" stroke-width="1.2"/>
+  <text x="505" y="131" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">Preview First (--dry-run)</text>
+  <text x="505" y="156" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#94A3B8">Prints unified diff without writing</text>
+
+  <rect x="728" y="96" width="360" height="82" rx="10" fill="url(#p4_card_pass)" stroke="#34D399" stroke-width="1.3"/>
+  <text x="908" y="131" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#6EE7B7">Atomic Apply (--apply)</text>
+  <text x="908" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#A7F3D0">temp -&gt; fsync -&gt; rename</text>
+
+  <!-- Track 2: Scaffold -->
+  <rect x="32" y="198" width="250" height="82" rx="10" fill="url(#p4_card_cyan)" stroke="#22D3EE" stroke-width="1.4"/>
+  <text x="157" y="233" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#F0FDFA">secopt scaffold</text>
+  <text x="157" y="258" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#BAE6FD">Validated domain &amp; port</text>
+
+  <rect x="346" y="198" width="318" height="82" rx="10" fill="url(#p4_card)" stroke="#254C78" stroke-width="1.2"/>
+  <text x="505" y="233" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">9 Embedded Templates</text>
+  <text x="505" y="258" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#94A3B8">Caddy, Nginx, Docker, Systemd, Backup</text>
+
+  <rect x="728" y="198" width="360" height="82" rx="10" fill="url(#p4_card_pass)" stroke="#34D399" stroke-width="1.3"/>
+  <text x="908" y="233" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#6EE7B7">Self-Audited Output</text>
+  <text x="908" y="258" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#A7F3D0">Passes internal/infra with 0 high/critical</text>
+
+  <!-- Connectors -->
+  <g fill="none" stroke-width="1.8">
+    <path d="M282 137 H342" stroke="#22D3EE" marker-end="url(#p4_arr)"/>
+    <path d="M664 137 H724" stroke="#34D399" marker-end="url(#p4_arr_pass)"/>
+    <path d="M282 239 H342" stroke="#22D3EE" marker-end="url(#p4_arr)"/>
+    <path d="M664 239 H724" stroke="#34D399" marker-end="url(#p4_arr_pass)"/>
+  </g>
+</svg>

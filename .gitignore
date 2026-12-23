@@ -1,0 +1,33 @@
+# Local overrides & generated reports
+.security-optimize.local.json
+secopt.sarif
+secopt-report.*
+AUDIT_REPORT*.md
+provenance*.json
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+
+# Go test / coverage artifacts
+coverage.out
+*.test
+
+# Secrets & sensitive files (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Prebuilt binaries are built via scripts/build.sh / scripts/build.ps1
+# and published as GitHub Release assets (avoid tracking *.exe binaries per SEC-006).
+bin/secopt*
+bin/checksums.txt

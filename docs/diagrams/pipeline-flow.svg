@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-label="secopt full pipeline">
+  <defs>
+    <linearGradient id="p1_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07101F"/>
+      <stop offset="55%" stop-color="#0A1629"/>
+      <stop offset="100%" stop-color="#0D1E36"/>
+    </linearGradient>
+    <linearGradient id="p1_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CFFAFE"/>
+      <stop offset="30%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="p1_card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#11223D"/>
+      <stop offset="100%" stop-color="#0B172B"/>
+    </linearGradient>
+    <linearGradient id="p1_card_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10324C"/>
+      <stop offset="100%" stop-color="#0A1F34"/>
+    </linearGradient>
+    <linearGradient id="p1_card_pass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D312E"/>
+      <stop offset="100%" stop-color="#081E20"/>
+    </linearGradient>
+    <linearGradient id="p1_card_warn" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2E2311"/>
+      <stop offset="100%" stop-color="#1A140B"/>
+    </linearGradient>
+    <linearGradient id="p1_card_err" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#381324"/>
+      <stop offset="100%" stop-color="#1E0B15"/>
+    </linearGradient>
+    <pattern id="p1_hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#38BDF8" stroke-width="0.6" opacity="0.065"/>
+    </pattern>
+    <pattern id="p1_dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.85" fill="#67E8F9" opacity="0.10"/>
+    </pattern>
+    <marker id="p1_arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22D3EE"/>
+    </marker>
+    <marker id="p1_arr_pass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34D399"/>
+    </marker>
+    <marker id="p1_arr_warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FBBF24"/>
+    </marker>
+    <marker id="p1_arr_err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FB7185"/>
+    </marker>
+    <marker id="p1_arr_muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="430" rx="16" fill="url(#p1_bg)"/>
+  <rect width="1120" height="430" rx="16" fill="url(#p1_hatch)"/>
+  <rect width="1120" height="430" rx="16" fill="url(#p1_dots)"/>
+  <g>
+    <ellipse cx="560" cy="215" rx="291" ry="154" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.055"/>
+    <ellipse cx="560" cy="215" rx="358" ry="189" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.048"/>
+    <ellipse cx="560" cy="215" rx="425" ry="223" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.041"/>
+    <ellipse cx="560" cy="215" rx="492" ry="258" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.034"/>
+    <ellipse cx="560" cy="215" rx="560" ry="292" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.027"/>
+  </g>
+  <rect x="1" y="1" width="1118" height="428" rx="15" fill="none" stroke="#1E3A5F" stroke-width="1.3"/>
+  <rect x="9" y="9" width="1102" height="412" rx="10" fill="none" stroke="#22D3EE" stroke-width="0.6" stroke-dasharray="3 6" opacity="0.25"/>
+
+  <!-- Top Header -->
+  <g transform="translate(28, 22)">
+    <rect width="30" height="30" rx="7" fill="#0D1E36" stroke="#22D3EE" stroke-width="1" stroke-opacity="0.55"/>
+    <path d="M10.2 13 V10.2 A4.8 4.8 0 0 1 19.8 10.2 V13" fill="none" stroke="url(#p1_cyan)" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M7.8 13 H22.2 V19 C22.2 22.8 19 25.4 15 26 C11 25.4 7.8 22.8 7.8 19 Z" fill="url(#p1_cyan)"/>
+    <circle cx="15" cy="16.4" r="1.8" fill="#07101F"/>
+    <rect x="14.2" y="17.7" width="1.6" height="2.4" fill="#07101F"/>
+    <path d="M12.3 19.9 H17.7 V21.6 C17.7 22.8 16.5 23.7 15 24.2 C13.5 23.7 12.3 22.8 12.3 21.6 Z" fill="#07101F"/>
+  </g>
+  <text x="72" y="38" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700" fill="#F8FAFC">Full Scan Pipeline</text>
+  <text x="72" y="55" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">secopt all [path]  [--live URL]  [--format text|json|sarif|md]</text>
+  <line x1="28" y1="70" x2="1092" y2="70" stroke="#1E3A5F" stroke-width="1.1"/>
+
+  <!-- Stage Labels -->
+  <text x="32" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">01 · INPUT</text>
+  <text x="256" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">02 · CALIBRATE</text>
+  <text x="516" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">03 · PARALLEL AUDIT</text>
+  <text x="860" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">04 · REPORT &amp; EXIT</text>
+
+  <!-- 01: Inputs -->
+  <rect x="32" y="122" width="180" height="92" rx="10" fill="url(#p1_card_cyan)" stroke="#22D3EE" stroke-width="1.4"/>
+  <text x="122" y="160" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F0FDFA">Repository</text>
+  <text x="122" y="184" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#BAE6FD">Code, configs, Git</text>
+
+  <rect x="32" y="294" width="180" height="80" rx="10" fill="url(#p1_card)" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="122" y="328" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" font-weight="600" fill="#E0F2FE">Live Host</text>
+  <text x="122" y="350" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">optional --live</text>
+
+  <!-- 02: Walk + Calibrate -->
+  <rect x="256" y="122" width="212" height="148" rx="10" fill="url(#p1_card)" stroke="#22D3EE" stroke-width="1.4"/>
+  <text x="362" y="158" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15.5" font-weight="700" fill="#F8FAFC">Walk &amp; Calibrate</text>
+  <text x="362" y="186" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#94A3B8">Safe root containment</text>
+  <text x="362" y="209" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#94A3B8">Detect 12+ stacks &amp; scale</text>
+  <text x="362" y="232" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#22D3EE">Mute irrelevant rules</text>
+
+  <!-- 03: Parallel Audit (4 clean cards) -->
+  <rect x="516" y="114" width="292" height="62" rx="9" fill="url(#p1_card)" stroke="#22D3EE" stroke-width="1.2"/>
+  <text x="536" y="140" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" font-weight="700" fill="#F8FAFC">Code &amp; Cross-File</text>
+  <text x="790" y="140" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">128 rules</text>
+  <text x="536" y="161" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#94A3B8">SAST, Crypto, Secrets, Go AST</text>
+
+  <rect x="516" y="188" width="292" height="62" rx="9" fill="url(#p1_card)" stroke="#22D3EE" stroke-width="1.2"/>
+  <text x="536" y="214" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" font-weight="700" fill="#F8FAFC">Infra &amp; Blueprints</text>
+  <text x="790" y="214" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">32 rules</text>
+  <text x="536" y="235" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#94A3B8">Caddy, Nginx, Docker, Systemd</text>
+
+  <rect x="516" y="262" width="292" height="62" rx="9" fill="url(#p1_card_err)" stroke="#FB7185" stroke-width="1.2"/>
+  <text x="536" y="288" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" font-weight="700" fill="#FFE4E6">Anti-Tamper Gate</text>
+  <text x="790" y="288" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#FB7185">5 rules</text>
+  <text x="536" y="309" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FDA4AF">Blocks suppression bypasses</text>
+
+  <rect x="516" y="336" width="292" height="62" rx="9" fill="url(#p1_card)" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="536" y="362" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" font-weight="700" fill="#E0F2FE">Live Host Probes</text>
+  <text x="790" y="362" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#38BDF8">14 probes</text>
+  <text x="536" y="383" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#94A3B8">HTTP headers, TLS 1.2+, DNS</text>
+
+  <!-- 04: Report & Exits -->
+  <rect x="860" y="122" width="228" height="106" rx="10" fill="url(#p1_card_cyan)" stroke="#22D3EE" stroke-width="1.4"/>
+  <text x="974" y="156" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15.5" font-weight="700" fill="#F0FDFA">Unified Report</text>
+  <text x="974" y="182" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#BAE6FD">SHA-256 deduplicated</text>
+  <text x="974" y="206" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">text · json · sarif · md</text>
+
+  <!-- Exit Grid (2x2 clean badges) -->
+  <rect x="860" y="256" width="108" height="58" rx="8" fill="url(#p1_card_pass)" stroke="#34D399" stroke-width="1.2"/>
+  <text x="914" y="281" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#6EE7B7">EXIT 0</text>
+  <text x="914" y="301" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#A7F3D0">Clean pass</text>
+
+  <rect x="980" y="256" width="108" height="58" rx="8" fill="url(#p1_card_warn)" stroke="#FBBF24" stroke-width="1.2"/>
+  <text x="1034" y="281" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#FDE68A">EXIT 1</text>
+  <text x="1034" y="301" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#FEF08A">Findings</text>
+
+  <rect x="860" y="326" width="108" height="58" rx="8" fill="url(#p1_card)" stroke="#64748B" stroke-width="1.2"/>
+  <text x="914" y="351" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#CBD5E1">EXIT 2</text>
+  <text x="914" y="371" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#94A3B8">Config err</text>
+
+  <rect x="980" y="326" width="108" height="58" rx="8" fill="url(#p1_card_err)" stroke="#FB7185" stroke-width="1.3"/>
+  <text x="1034" y="351" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#FDA4AF">EXIT 3</text>
+  <text x="1034" y="371" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#FECDD3">Tampered</text>
+
+  <!-- Clean Orthogonal Connectors -->
+  <g fill="none" stroke-width="1.8">
+    <path d="M212 168 H252" stroke="#22D3EE" marker-end="url(#p1_arr)"/>
+    <path d="M212 334 H488 V367 H512" stroke="#38BDF8" stroke-dasharray="5 4" marker-end="url(#p1_arr)"/>
+    <path d="M468 196 H490 V145 H512" stroke="#22D3EE" marker-end="url(#p1_arr)"/>
+    <path d="M468 196 H490 V219 H512" stroke="#22D3EE" marker-end="url(#p1_arr)"/>
+    <path d="M468 196 H490 V293 H512" stroke="#FB7185" marker-end="url(#p1_arr_err)"/>
+
+    <path d="M808 145 H834 V175 H856" stroke="#22D3EE" marker-end="url(#p1_arr)"/>
+    <path d="M808 219 H834 V175" stroke="#22D3EE"/>
+    <path d="M808 293 H834 V175" stroke="#22D3EE"/>
+    <path d="M808 367 H834 V175" stroke="#38BDF8" stroke-dasharray="5 4"/>
+
+    <path d="M974 228 V252" stroke="#22D3EE" marker-end="url(#p1_arr)"/>
+  </g>
+</svg>

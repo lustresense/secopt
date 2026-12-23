@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Advisory)
+    url: https://github.com/lustresense/secopt/security/advisories/new
+    about: Do not disclose vulnerabilities publicly. Report privately via Security Advisories.
+  - name: Documentation & CLI Reference
+    url: https://github.com/lustresense/secopt/blob/main/docs/cli-reference.md
+    about: Check all 12 subcommands, flags, and configuration options before opening an issue.

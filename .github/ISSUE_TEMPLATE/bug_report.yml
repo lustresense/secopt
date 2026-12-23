@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a crash, incorrect exit code, or unexpected CLI/hook behavior.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: secopt version
+      placeholder: "secopt 0.0.1 (go1.24.3, linux/amd64)"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Command run and minimal synthetic snippet (do NOT paste real secrets).
+      render: shell
+    validations:
+      required: true

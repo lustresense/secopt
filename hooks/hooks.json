@@ -1,0 +1,40 @@
+{
+  "description": "Secopt - Security Optimizer by Lustresense — zero-LLM Go pattern/AST/crypto guard on edits & deterministic anti-tamper diff gate on Stop",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/secopt\" hook --host claude --event pre",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/secopt\" hook --host claude --event post",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/secopt\" hook --host claude --event stop",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

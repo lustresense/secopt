@@ -1,0 +1,14 @@
+{
+  "name": "secopt",
+  "version": "0.0.1",
+  "description": "Secopt - Security Optimizer: excavate security flaws before they ship. Zero-LLM, polyglot auto-calibrated optimizer in pure Go (12+ ecosystems, 179 deterministic rules, cross-file & infra audit, anti-tamper gate, live verifier, safe autofix, multi-CLI hooks).",
+  "author": {
+    "name": "Lustresense",
+    "url": "https://lustresense.me"
+  },
+  "homepage": "https://lustresense.me",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lustresense/secopt"
+  }
+}

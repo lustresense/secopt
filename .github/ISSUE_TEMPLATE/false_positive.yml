@@ -1,0 +1,32 @@
+name: False Positive Report
+description: Report a rule firing on safe code, comments, or valid infra configs.
+title: "[fp]: "
+labels: ["false-positive"]
+body:
+  - type: input
+    id: rule_id
+    attributes:
+      label: Rule ID
+      placeholder: "e.g., CRY-001 or INF-CAD-006"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: secopt version
+      placeholder: "secopt 0.0.1"
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Minimal safe snippet
+      description: Provide a sanitized snippet that triggers the rule erroneously (never include live secrets).
+    validations:
+      required: true
+  - type: textarea
+    id: why_safe
+    attributes:
+      label: Why is this pattern safe?
+    validations:
+      required: true

@@ -1,0 +1,35 @@
+{
+  "secopt-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/secopt.exe hook --host agy --event pre",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/secopt.exe hook --host agy --event post",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./bin/secopt.exe hook --host agy --event stop",
+        "timeout": 20
+      }
+    ]
+  }
+}

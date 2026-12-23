@@ -1,0 +1,29 @@
+Secopt - Security Optimizer
+Copyright 2026 Lustresense (https://lustresense.me)
+
+This product includes software developed by Lustresense
+(https://github.com/lustresense/secopt).
+
+--------------------------------------------------------------------------------
+Upstream Attribution (Adapted Rule Identifiers & Taxonomy)
+
+This product adapts rule identifiers (LegacyAlias) and rule definitions for
+SAST-001..SAST-025 and CRY-001..CRY-012 from Anthropic's security-guidance plugin:
+
+  Anthropic claude-plugins-official (security-guidance plugin)
+  Copyright 2026 Anthropic, PBC
+  Licensed under the Apache License, Version 2.0
+  Source: https://github.com/anthropics/claude-plugins-official
+  Paths:
+    - plugins/security-guidance/hooks/patterns.py
+    - plugins/security-guidance/hooks/crypto_patterns.py
+
+Modifications: all Go RE2 matchers, two-stage window checks, and surrounding
+engine logic were reimplemented in pure Go standard library. No Python source
+code was copied verbatim. Upstream provides no separate NOTICE file; this notice
+preserves upstream copyright attribution alongside docs/license-audit.md.
+--------------------------------------------------------------------------------
+
+Any redistribution or derivative work of this software MUST retain this
+NOTICE file and its attribution notices in accordance with Section 4(d)
+of the Apache License, Version 2.0.

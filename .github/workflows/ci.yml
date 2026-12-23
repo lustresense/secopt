@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Vet, Race Test & Self-Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Enforce zero-dependency and zero-Python invariants
+        run: |
+          if grep -q '^require' go.mod; then
+            echo "ERROR: go.mod must not contain external require directives" >&2
+            exit 1
+          fi
+          if find . -name '*.py' -not -path './.git/*' | grep -q .; then
+            echo "ERROR: Python files are forbidden in this repository" >&2
+            exit 1
+          fi
+
+      - name: Check VERSION matches internal/model/types.go
+        run: |
+          VER="$(tr -d '[:space:]' < VERSION)"
+          grep -q "ToolVersion = \"${VER}\"" internal/model/types.go
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test -race
+        run: go test -race -count=1 ./...
+
+      - name: Build and self-scan
+        run: |
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /tmp/secopt ./cmd/secopt
+          /tmp/secopt version
+          /tmp/secopt all . --no-color

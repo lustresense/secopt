@@ -57,51 +57,82 @@ func Default() *Config {
 	}
 }
 
-// UserConfigPath returns the user-level config file path.
-func UserConfigPath() string {
+func userConfigDir() string {
 	if runtime.GOOS == "windows" {
 		if appData := os.Getenv("APPDATA"); appData != "" {
-			return filepath.Join(appData, "security-optimize", "config.json")
+			return appData
 		}
 	}
 	if xdg := os.Getenv("XDG_CONFIG_HOME"); xdg != "" {
-		return filepath.Join(xdg, "security-optimize", "config.json")
+		return xdg
 	}
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".config", "security-optimize", "config.json")
+	return filepath.Join(home, ".config")
+}
+
+func userConfigPaths() (legacy, canonical string) {
+	dir := userConfigDir()
+	if dir == "" {
+		return "", ""
+	}
+	return filepath.Join(dir, "security-optimize", "config.json"),
+		filepath.Join(dir, "secopt", "config.json")
+}
+
+// UserConfigPath prefers <configDir>/secopt/config.json and falls back to legacy security-optimize/config.json.
+func UserConfigPath() string {
+	legacy, canonical := userConfigPaths()
+	if canonical == "" {
+		return ""
+	}
+	if _, err := os.Lstat(canonical); err == nil {
+		return canonical
+	}
+	if _, err := os.Lstat(legacy); err == nil {
+		return legacy
+	}
+	return canonical
+}
+
+type configLayer struct {
+	path           string
+	required       bool
+	deprecationMsg string
 }
 
 // Load merges configuration in precedence order:
-// defaults -> user config -> <repo>/.security-optimize.json -> <repo>/.security-optimize.local.json
-// If explicitPath is set, it is loaded after defaults (or replaces repo layers) and fails if invalid.
-// Symlinks are strictly skipped using os.Lstat.
+// defaults -> legacy user -> canonical user -> .security-optimize.json -> .secopt.json -> .security-optimize.local.json -> .secopt.local.json.
 func Load(repoRoot, explicitPath string) (*Config, error) {
 	cfg := Default()
-	var layers []string
+	var layers []configLayer
 
-	if explicitPath != "" {
-		if user := UserConfigPath(); user != "" {
-			layers = append(layers, user)
-		}
-		layers = append(layers, explicitPath)
-	} else {
-		if user := UserConfigPath(); user != "" {
-			layers = append(layers, user)
-		}
-		if repoRoot != "" {
-			layers = append(layers,
-				filepath.Join(repoRoot, ".security-optimize.json"),
-				filepath.Join(repoRoot, ".security-optimize.local.json"),
-			)
-		}
+	legacyUser, canonicalUser := userConfigPaths()
+	if legacyUser != "" {
+		layers = append(layers, configLayer{
+			path:           legacyUser,
+			deprecationMsg: "[secopt] note: security-optimize/config.json is deprecated; rename to secopt/config.json",
+		})
+	}
+	if canonicalUser != "" {
+		layers = append(layers, configLayer{path: canonicalUser})
 	}
 
-	for _, p := range layers {
-		isExplicit := explicitPath != "" && p == explicitPath
-		if err := mergeFile(cfg, p, isExplicit); err != nil {
+	if explicitPath != "" {
+		layers = append(layers, configLayer{path: explicitPath, required: true})
+	} else if repoRoot != "" {
+		layers = append(layers,
+			configLayer{path: filepath.Join(repoRoot, ".security-optimize.json"), deprecationMsg: "[secopt] note: .security-optimize.json is deprecated; rename to .secopt.json"},
+			configLayer{path: filepath.Join(repoRoot, ".secopt.json")},
+			configLayer{path: filepath.Join(repoRoot, ".security-optimize.local.json"), deprecationMsg: "[secopt] note: .security-optimize.local.json is deprecated; rename to .secopt.local.json"},
+			configLayer{path: filepath.Join(repoRoot, ".secopt.local.json")},
+		)
+	}
+
+	for _, l := range layers {
+		if err := mergeFile(cfg, l.path, l.required, l.deprecationMsg); err != nil {
 			return nil, err
 		}
 	}
@@ -120,7 +151,7 @@ func Load(repoRoot, explicitPath string) (*Config, error) {
 	return cfg, nil
 }
 
-func mergeFile(dst *Config, path string, required bool) error {
+func mergeFile(dst *Config, path string, required bool, deprecationMsg string) error {
 	info, err := os.Lstat(path)
 	if err != nil {
 		if os.IsNotExist(err) && !required {
@@ -203,6 +234,9 @@ func mergeFile(dst *Config, path string, required bool) error {
 				dst.CustomRules = append(dst.CustomRules, r)
 			}
 		}
+	}
+	if deprecationMsg != "" {
+		fmt.Fprintln(os.Stderr, deprecationMsg)
 	}
 	return nil
 }

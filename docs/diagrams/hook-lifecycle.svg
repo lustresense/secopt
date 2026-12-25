@@ -1,139 +1,154 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" width="1120" height="400" role="img" aria-label="secopt hook lifecycle">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 464" width="1160" height="464" role="img" aria-label="Secopt v0.1.0 multi-CLI hook lifecycle">
   <defs>
-    <linearGradient id="p2_bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#07101F"/>
-      <stop offset="55%" stop-color="#0A1629"/>
-      <stop offset="100%" stop-color="#0D1E36"/>
-    </linearGradient>
-    <linearGradient id="p2_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#CFFAFE"/>
-      <stop offset="30%" stop-color="#22D3EE"/>
-      <stop offset="100%" stop-color="#0E7490"/>
-    </linearGradient>
-    <linearGradient id="p2_card" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#11223D"/>
-      <stop offset="100%" stop-color="#0B172B"/>
-    </linearGradient>
-    <linearGradient id="p2_card_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#10324C"/>
-      <stop offset="100%" stop-color="#0A1F34"/>
-    </linearGradient>
-    <linearGradient id="p2_card_pass" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0D312E"/>
-      <stop offset="100%" stop-color="#081E20"/>
-    </linearGradient>
-    <linearGradient id="p2_card_warn" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2E2311"/>
-      <stop offset="100%" stop-color="#1A140B"/>
-    </linearGradient>
-    <linearGradient id="p2_card_err" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#381324"/>
-      <stop offset="100%" stop-color="#1E0B15"/>
-    </linearGradient>
-    <pattern id="p2_hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-      <line x1="0" y1="0" x2="0" y2="12" stroke="#38BDF8" stroke-width="0.6" opacity="0.065"/>
-    </pattern>
-    <pattern id="p2_dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="1" cy="1" r="0.85" fill="#67E8F9" opacity="0.10"/>
-    </pattern>
-    <marker id="p2_arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22D3EE"/>
+    <marker id="hl_arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#647D9E"/>
     </marker>
-    <marker id="p2_arr_pass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34D399"/>
+    <marker id="hl_arr_danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#E87A83"/>
     </marker>
-    <marker id="p2_arr_warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FBBF24"/>
-    </marker>
-    <marker id="p2_arr_err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FB7185"/>
-    </marker>
-    <marker id="p2_arr_muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    <marker id="hl_arr_warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#D9A75A"/>
     </marker>
   </defs>
 
-  <rect width="1120" height="400" rx="16" fill="url(#p2_bg)"/>
-  <rect width="1120" height="400" rx="16" fill="url(#p2_hatch)"/>
-  <rect width="1120" height="400" rx="16" fill="url(#p2_dots)"/>
-  <g>
-    <ellipse cx="560" cy="200" rx="291" ry="144" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.055"/>
-    <ellipse cx="560" cy="200" rx="358" ry="176" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.048"/>
-    <ellipse cx="560" cy="200" rx="425" ry="208" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.041"/>
-    <ellipse cx="560" cy="200" rx="492" ry="240" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.034"/>
-    <ellipse cx="560" cy="200" rx="560" ry="272" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.027"/>
+  <!-- Solid matte canvas (no background grid) -->
+  <rect width="1160" height="464" fill="#0B1220"/>
+
+  <!-- Outer panel -->
+  <rect x="16" y="16" width="1128" height="432" rx="20" fill="#0F1829" stroke="#22324D" stroke-width="1"/>
+
+  <!-- Header -->
+  <g transform="translate(44, 34)">
+    <rect width="38" height="38" rx="8" fill="#142038" stroke="#22324D" stroke-width="1"/>
+    <g transform="translate(11, 3) scale(0.052)">
+      <g transform="translate(-354, -120)">
+        <g fill="#45C4E0">
+          <rect x="486" y="170" width="52" height="410"/>
+          <path d="M538 210H566V192H632V226H608V246H584V264H608V284H632V318H566V298H538Z"/>
+          <rect x="476" y="140" width="72" height="35" rx="12"/>
+          <rect x="476" y="337" width="72" height="33" rx="10"/>
+          <rect x="476" y="548" width="72" height="33" rx="10"/>
+          <path fill-rule="evenodd" d="M486 578H538C540 612 578 628 648 626V692C648 780 590 838 512 884C434 838 376 780 376 692V626C446 628 484 612 486 578ZM512 626C532 654 570 669 606 668V695C606 756 570 800 512 838C454 800 418 756 418 695V668C454 669 492 654 512 626Z"/>
+        </g>
+        <rect x="497" y="178" width="10" height="368" fill="#B8F1FA"/>
+      </g>
+    </g>
   </g>
-  <rect x="1" y="1" width="1118" height="398" rx="15" fill="none" stroke="#1E3A5F" stroke-width="1.3"/>
-  <rect x="9" y="9" width="1102" height="382" rx="10" fill="none" stroke="#22D3EE" stroke-width="0.6" stroke-dasharray="3 6" opacity="0.25"/>
+  <text x="96" y="52" font-family="'Funnel Sans', system-ui, sans-serif" font-size="18" font-weight="700" fill="#E6F0F7">Multi-CLI Hook Lifecycle (v0.1.0)</text>
+  <text x="96" y="70" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" fill="#93A8C4">secopt hook --event pre|post|stop --host auto|agy|claude|gemini|codex|portable|git</text>
+  <text x="1114" y="58" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" fill="#93A8C4">9 targets · 24h dedup · 0 LLM</text>
+  <line x1="44" y1="88" x2="1116" y2="88" stroke="#22324D" stroke-width="1"/>
 
-  <!-- Top Header -->
-  <g transform="translate(28, 22)">
-    <rect width="30" height="30" rx="7" fill="#0D1E36" stroke="#22D3EE" stroke-width="1" stroke-opacity="0.55"/>
-    <path d="M10.2 13 V10.2 A4.8 4.8 0 0 1 19.8 10.2 V13" fill="none" stroke="url(#p2_cyan)" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M7.8 13 H22.2 V19 C22.2 22.8 19 25.4 15 26 C11 25.4 7.8 22.8 7.8 19 Z" fill="url(#p2_cyan)"/>
-    <circle cx="15" cy="16.4" r="1.8" fill="#07101F"/>
-    <rect x="14.2" y="17.7" width="1.6" height="2.4" fill="#07101F"/>
-    <path d="M12.3 19.9 H17.7 V21.6 C17.7 22.8 16.5 23.7 15 24.2 C13.5 23.7 12.3 22.8 12.3 21.6 Z" fill="#07101F"/>
-  </g>
-  <text x="72" y="38" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700" fill="#F8FAFC">Multi-CLI Hook Lifecycle</text>
-  <text x="72" y="55" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">secopt hook --event pre|post|stop --host auto|agy|claude|gemini|codex</text>
-  <line x1="28" y1="70" x2="1092" y2="70" stroke="#1E3A5F" stroke-width="1.1"/>
+  <!-- Column headers -->
+  <text x="44" y="114" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#93A8C4">01 · RECEIVE &amp; KILL-SWITCH</text>
+  <text x="272" y="114" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#93A8C4">02 · LOCK &amp; DEDUP STATE</text>
+  <text x="506" y="114" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#93A8C4">03 · HOST &amp; GATE</text>
+  <text x="866" y="114" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#93A8C4">04 · DECISION</text>
 
-  <text x="32" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">01 · RECEIVE</text>
-  <text x="272" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">02 · ROUTE HOST</text>
-  <text x="532" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">03 · GUARD ACTIONS</text>
+  <!-- 01: Hook Payload -->
+  <rect x="44" y="138" width="184" height="96" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="136" y="166" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="14" font-weight="700" fill="#E6F0F7">Hook Payload</text>
+  <text x="136" y="186" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11.5" fill="#93A8C4">stdin JSON auto-detect</text>
+  <text x="136" y="204" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#E6F0F7">9 targets: agy · claude</text>
+  <text x="136" y="219" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">gemini · codex · opencode · cursor</text>
 
-  <!-- 01: Stdin + Kill Switch -->
-  <rect x="32" y="130" width="192" height="92" rx="10" fill="url(#p2_card_cyan)" stroke="#22D3EE" stroke-width="1.4"/>
-  <text x="128" y="166" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F0FDFA">Hook Payload</text>
-  <text x="128" y="191" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#BAE6FD">JSON from stdin</text>
+  <!-- 01: Kill-Switch Bypass -->
+  <rect x="44" y="296" width="184" height="82" rx="8" fill="#142038" stroke="#D9A75A" stroke-width="1.5"/>
+  <text x="136" y="322" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#D9A75A">Kill-Switch Bypass</text>
+  <text x="136" y="342" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" fill="#E6F0F7">SECOPT_DISABLE=1</text>
+  <text x="136" y="360" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">stdout {} · stderr warn · exit 0</text>
 
-  <rect x="32" y="274" width="192" height="82" rx="10" fill="url(#p2_card_pass)" stroke="#34D399" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <text x="128" y="308" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#6EE7B7">Kill Switch</text>
-  <text x="128" y="331" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#A7F3D0">DISABLE=1 -&gt; {}</text>
+  <!-- 02: Security Checkpoint Shield — Lockfile & Symlink Guard -->
+  <path d="M276 132 H456 V206 C456 244 416 266 366 284 C316 266 276 244 276 206 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="366" y="160" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#E6F0F7">Lockfile &amp; Symlink</text>
+  <text x="366" y="177" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#E6F0F7">Guard</text>
+  <text x="366" y="199" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#E6F0F7">O_CREATE|O_EXCL .lock</text>
+  <text x="366" y="216" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.8" fill="#93A8C4">0600 · os.Lstat check</text>
+  <text x="366" y="233" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.2" fill="#93A8C4">10s stale TTL · 15s timeout</text>
+  <text x="366" y="252" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">dedup cache</text>
 
-  <!-- 02: Auto-detect -->
-  <rect x="272" y="130" width="212" height="122" rx="10" fill="url(#p2_card)" stroke="#22D3EE" stroke-width="1.4"/>
-  <text x="378" y="168" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15.5" font-weight="700" fill="#F8FAFC">Auto-Detect CLI</text>
-  <text x="378" y="196" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#94A3B8">Matches host JSON schema</text>
-  <text x="378" y="220" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">&lt; 15 ms local check</text>
+  <!-- 02: Cache path node -->
+  <rect x="272" y="302" width="188" height="76" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="366" y="326" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#E6F0F7">24h State File</text>
+  <text x="366" y="346" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.8" fill="#E6F0F7">UserCacheDir()/secopt/</text>
+  <text x="366" y="362" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">hook-state.json (atomic)</text>
 
-  <!-- 03: Two Host Groups -->
-  <!-- Antigravity -->
-  <rect x="532" y="114" width="556" height="122" rx="11" fill="#0A172B" stroke="#22D3EE" stroke-width="1.3"/>
-  <text x="552" y="140" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#22D3EE">Antigravity (agy)</text>
-  <text x="1068" y="140" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#94A3B8">strict protojson</text>
+  <!-- 03: AGY PreToolUse Shield -->
+  <path d="M510 132 H694 V200 C694 234 654 252 602 268 C550 252 510 234 510 200 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="602" y="158" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#E6F0F7">PreToolUse Gate</text>
+  <text x="602" y="178" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#E6F0F7">agy (strict protojson)</text>
+  <text x="602" y="198" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">critical + high confidence</text>
+  <text x="602" y="216" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.8" fill="#E6F0F7">default: "deny"</text>
+  <text x="602" y="233" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">override: SECOPT_HOOK_MODE=ask</text>
 
-  <rect x="552" y="156" width="164" height="64" rx="8" fill="url(#p2_card)" stroke="#254C78" stroke-width="1.1"/>
-  <text x="634" y="182" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#F8FAFC">PreToolUse</text>
-  <text x="634" y="204" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#22D3EE">allow · ask · deny</text>
+  <!-- 03: PostToolUse & Stop -->
+  <rect x="716" y="138" width="110" height="58" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="771" y="163" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#E6F0F7">PostToolUse</text>
+  <text x="771" y="181" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">save dedup</text>
 
-  <rect x="730" y="156" width="164" height="64" rx="8" fill="url(#p2_card)" stroke="#254C78" stroke-width="1.1"/>
-  <text x="812" y="182" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#F8FAFC">PostToolUse</text>
-  <text x="812" y="204" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#34D399">save dedup state</text>
+  <rect x="716" y="208" width="110" height="58" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="771" y="233" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#E6F0F7">Stop</text>
+  <text x="771" y="251" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">run diff gate</text>
 
-  <rect x="908" y="156" width="164" height="64" rx="8" fill="url(#p2_card)" stroke="#254C78" stroke-width="1.1"/>
-  <text x="990" y="182" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#F8FAFC">Stop</text>
-  <text x="990" y="204" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#22D3EE">run diff gate</text>
+  <!-- 03: Other hosts container -->
+  <rect x="506" y="296" width="320" height="82" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="666" y="322" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#E6F0F7">Claude · Gemini · Codex · Portable · Git</text>
+  <text x="666" y="342" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11" fill="#93A8C4">Pre/Post edit checks + Stop diff gate</text>
+  <text x="666" y="361" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">git-hook · path · action.yml (9 targets total)</text>
 
-  <!-- Claude / Gemini / Codex / Portable -->
-  <rect x="532" y="254" width="556" height="122" rx="11" fill="#0A172B" stroke="#38BDF8" stroke-width="1.3"/>
-  <text x="552" y="280" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#E0F2FE">Claude Code · Gemini · Codex · Portable</text>
-  <text x="1068" y="280" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#94A3B8">24h dedup cache</text>
+  <!-- 04: Decisions -->
+  <!-- PASS / Allow -->
+  <rect x="866" y="138" width="246" height="66" rx="8" fill="#45C4E0"/>
+  <text x="989" y="166" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="14" font-weight="700" fill="#0B1220">ALLOW / PASS</text>
+  <text x="989" y="186" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#0B1220">Clean or deduped · exit 0</text>
 
-  <rect x="552" y="296" width="250" height="64" rx="8" fill="url(#p2_card)" stroke="#254C78" stroke-width="1.1"/>
-  <text x="677" y="322" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#F8FAFC">Pre / Post Edit</text>
-  <text x="677" y="344" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#22D3EE">block or warn on write</text>
+  <!-- Ask / Prompt -->
+  <rect x="866" y="220" width="246" height="64" rx="8" fill="#142038" stroke="#D9A75A" stroke-width="1.5"/>
+  <text x="989" y="247" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#D9A75A">ASK (opt-in)</text>
+  <text x="989" y="266" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#93A8C4">SECOPT_HOOK_MODE=ask</text>
 
-  <rect x="822" y="296" width="250" height="64" rx="8" fill="url(#p2_card_err)" stroke="#FB7185" stroke-width="1.1"/>
-  <text x="947" y="322" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#FFE4E6">Stop Gate</text>
-  <text x="947" y="344" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FDA4AF">block unresolved issues</text>
+  <!-- BLOCKED / Deny -->
+  <rect x="866" y="302" width="246" height="76" rx="8" fill="#142038" stroke="#E87A83" stroke-width="1.5"/>
+  <text x="989" y="328" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="14" font-weight="700" fill="#E87A83">BLOCKED / "deny"</text>
+  <text x="989" y="347" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11" fill="#E6F0F7">AGY default on crit+high-conf</text>
+  <text x="989" y="364" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">or SECOPT_HOOK_BLOCK=1 · Stop exit 3</text>
+
+  <!-- Footer legend -->
+  <line x1="44" y1="400" x2="1116" y2="400" stroke="#22324D" stroke-width="1"/>
+  <rect x="44" y="414" width="13" height="13" rx="3" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="64" y="425" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">Process step</text>
+  <path d="M164 414 H177 V421 C177 424.5 173.5 426.5 170.5 427.5 C167.5 426.5 164 424.5 164 421 Z" fill="#142038" stroke="#45C4E0" stroke-width="1.8"/>
+  <text x="185" y="425" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">Security checkpoint</text>
+  <rect x="316" y="414" width="13" height="13" rx="3" fill="#45C4E0"/>
+  <text x="336" y="425" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">Allow / PASS</text>
+  <rect x="436" y="414" width="13" height="13" rx="3" fill="#142038" stroke="#D9A75A" stroke-width="1.5"/>
+  <text x="456" y="425" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">Opt-in ask / bypass</text>
+  <rect x="594" y="414" width="13" height="13" rx="3" fill="#142038" stroke="#E87A83" stroke-width="1.5"/>
+  <text x="614" y="425" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">Blocked / denied</text>
+  <text x="1116" y="425" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#93A8C4">Secopt v0.1.0</text>
 
   <!-- Connectors -->
-  <g fill="none" stroke-width="1.8">
-    <path d="M224 176 H268" stroke="#22D3EE" marker-end="url(#p2_arr)"/>
-    <path d="M128 222 V270" stroke="#34D399" stroke-dasharray="5 4" marker-end="url(#p2_arr_pass)"/>
-    <path d="M484 191 H508 V175 H528" stroke="#22D3EE" marker-end="url(#p2_arr)"/>
-    <path d="M484 191 H508 V315 H528" stroke="#38BDF8" marker-end="url(#p2_arr)"/>
+  <g fill="none" stroke="#647D9E" stroke-width="1.5">
+    <!-- Payload -> Kill-Switch -->
+    <path d="M136 234 V291" stroke="#D9A75A" stroke-dasharray="4 4" marker-end="url(#hl_arr_warn)"/>
+    <!-- Payload -> Lockfile Shield -->
+    <path d="M228 186 H271" marker-end="url(#hl_arr)"/>
+    <!-- Lockfile Shield -> State file -->
+    <path d="M366 284 V297" marker-end="url(#hl_arr)"/>
+    <!-- Lockfile Shield -> PreToolUse Shield -->
+    <path d="M456 186 H505" marker-end="url(#hl_arr)"/>
+    <!-- Lockfile Shield -> Other hosts -->
+    <path d="M456 220 H482 V337 H501" marker-end="url(#hl_arr)"/>
+    <!-- PreToolUse Shield -> PostToolUse / Stop -->
+    <path d="M694 167 H711" marker-end="url(#hl_arr)"/>
+    <path d="M694 220 H705 V237 H711" marker-end="url(#hl_arr)"/>
+    <!-- PostToolUse -> ALLOW -->
+    <path d="M826 167 H861" marker-end="url(#hl_arr)"/>
+    <!-- Stop -> ASK -->
+    <path d="M826 237 H846 V252 H861" marker-end="url(#hl_arr)"/>
+    <!-- PreToolUse -> BLOCKED -->
+    <path d="M602 268 V282 H844 V328 H861" stroke="#E87A83" marker-end="url(#hl_arr_danger)"/>
+    <!-- Other hosts -> BLOCKED -->
+    <path d="M826 346 H861" stroke="#E87A83" marker-end="url(#hl_arr_danger)"/>
   </g>
 </svg>

@@ -10,4 +10,4 @@ Where to go depending on what you need:
 | Security flaw inside `secopt` itself | Private advisory via [`SECURITY.md`](SECURITY.md) |
 | Usage guide & CLI flags | [`docs/cli-reference.md`](docs/cli-reference.md) and [`docs/configuration.md`](docs/configuration.md) |
 
-Because `secopt` is currently an early-preview (`v0.0.1`) solo-maintained project by [Lustresense](https://lustresense.me), responses are best effort. Providing `secopt version`, OS/arch, and a minimal synthetic snippet speeds up triage.
+Because `secopt` is currently an pre-1.0 (`v0.1.0`) solo-maintained project by [Lustresense](https://lustresense.me), responses are best effort. Providing `secopt version`, OS/arch, and a minimal synthetic snippet speeds up triage.

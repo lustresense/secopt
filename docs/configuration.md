@@ -1,11 +1,16 @@
-# Configuration (`.security-optimize.json`)
+# Configuration (`.secopt.json`)
 
 Configuration layers are merged in order (later layers override earlier ones). Symlinked config files are skipped automatically (and rejected if passed explicitly via `--config`).
 
 1. Built-in defaults
-2. `~/.config/security-optimize/config.json` (or `%APPDATA%\security-optimize\config.json` on Windows)
-3. `<repo>/.security-optimize.json` (shared team config)
-4. `<repo>/.security-optimize.local.json` (gitignored local overrides)
+2. `~/.config/security-optimize/config.json` *(deprecated fallback)*
+3. `~/.config/secopt/config.json` *(canonical user config; `%APPDATA%\secopt\config.json` on Windows)*
+4. `<repo>/.security-optimize.json` *(deprecated fallback)*
+5. `<repo>/.secopt.json` *(canonical shared team config)*
+6. `<repo>/.security-optimize.local.json` *(deprecated fallback)*
+7. `<repo>/.secopt.local.json` *(canonical gitignored local overrides)*
+
+Loading any deprecated `.security-optimize*.json` or `security-optimize/config.json` path prints a deprecation notice to `stderr` recommending rename to the canonical `.secopt*.json` / `secopt/config.json` name.
 
 ## Example Schema
 
@@ -39,5 +44,6 @@ Configuration layers are merged in order (later layers override earlier ones). S
 ## Notes
 
 - All custom regexes compile under Go `regexp.Compile` (RE2 linear-time engine). Lookahead/lookbehind syntax is rejected cleanly with exit code `2`.
-- Adding `disable_rules` entries inside a Git diff to `.security-optimize.json` triggers **`GATE-TMP-005`** (exit code `3`) in `secopt gate`.
+- `SECOPT_FAIL_ON` environment variable overrides `fail_on` from config files (overridden by explicit `--fail-on` flag).
+- Weakening policy in a Git diff to `.secopt.json`, `.secopt.local.json`, or legacy `.security-optimize*.json` (new `disable_rules`, new/widened `ignore_paths`, lowered/new `severity_overrides`, or weakened `fail_on` threshold) triggers **`GATE-TMP-005`** (exit code `3`) via semantic comparison in `secopt gate`.
 - Unknown JSON keys are rejected strictly (`DisallowUnknownFields`).

@@ -3,6 +3,8 @@ package livecheck
 import (
 	"context"
 	"encoding/binary"
+	"fmt"
+	"os"
 	"net"
 	"strings"
 	"time"
@@ -61,7 +63,15 @@ func probeDNS(ctx context.Context, domain, dnsServer string, metas map[string]mo
 	}
 
 	// LIVE-DNS-003: CAA via pure Go stdlib UDP wire query (type 257).
-	if caas := lookupCAARecords(domain, dnsServer); len(caas) > 0 {
+	if caas, err := lookupCAARecords(domain, dnsServer); err != nil {
+		f := liveFinding(metas["LIVE-DNS-003"], domain, err.Error())
+		if f.RuleID == "" {
+			f.RuleID = "LIVE-DNS-003"
+		}
+		f.Severity = model.SevInfo
+		f.Message = "CAA lookup skipped/unreachable: " + err.Error()
+		out = append(out, f)
+	} else if len(caas) > 0 {
 		if finding := EvaluateCAARecords(domain, caas, metas["LIVE-DNS-003"]); finding != nil {
 			out = append(out, *finding)
 		}
@@ -84,33 +94,88 @@ func EvaluateCAARecords(domain string, caas []string, meta model.RuleMeta) *mode
 	return nil
 }
 
-// lookupCAARecords sends a minimal DNS wire query for RR type 257 (CAA).
-func lookupCAARecords(domain, dnsServer string) []string {
-	server := dnsServer
-	if server == "" {
-		server = "1.1.1.1:53"
-	} else if !strings.Contains(server, ":") {
-		server = net.JoinHostPort(server, "53")
+func systemDNSServers() []string {
+	if data, err := os.ReadFile("/etc/resolv.conf"); err == nil {
+		if servers := parseResolvConf(string(data)); len(servers) > 0 {
+			return servers
+		}
 	}
+	return []string{"1.1.1.1:53"}
+}
+
+func parseResolvConf(content string) []string {
+	var out []string
+	seen := make(map[string]struct{})
+	for _, rawLine := range strings.Split(content, "\n") {
+		line := rawLine
+		if idx := strings.IndexAny(line, "#;"); idx >= 0 {
+			line = line[:idx]
+		}
+		fields := strings.Fields(line)
+		if len(fields) < 2 || !strings.EqualFold(fields[0], "nameserver") {
+			continue
+		}
+		ip := fields[1]
+		ipNoZone, _, _ := strings.Cut(ip, "%")
+		if net.ParseIP(ipNoZone) == nil {
+			continue
+		}
+		addr := net.JoinHostPort(ip, "53")
+		if _, ok := seen[addr]; !ok {
+			seen[addr] = struct{}{}
+			out = append(out, addr)
+		}
+	}
+	return out
+}
+
+func normalizeDNSAddr(server string) string {
+	server = strings.TrimSpace(server)
+	if _, _, err := net.SplitHostPort(server); err == nil {
+		return server
+	}
+	return net.JoinHostPort(strings.Trim(server, "[]"), "53")
+}
+
+// lookupCAARecords sends a minimal DNS wire query for RR type 257 (CAA).
+func lookupCAARecords(domain, dnsServer string) ([]string, error) {
 	query := buildDNSQuery(domain, 257)
 	if len(query) == 0 {
-		return nil
+		return nil, fmt.Errorf("invalid domain %q for CAA query", domain)
 	}
-	conn, err := net.DialTimeout("udp", server, 4*time.Second)
-	if err != nil {
-		return nil
+	var servers []string
+	if strings.TrimSpace(dnsServer) != "" {
+		servers = []string{normalizeDNSAddr(dnsServer)}
+	} else {
+		servers = systemDNSServers()
 	}
-	defer conn.Close()
-	_ = conn.SetDeadline(time.Now().Add(4 * time.Second))
-	if _, err := conn.Write(query); err != nil {
-		return nil
+	var lastErr error
+	for _, server := range servers {
+		conn, err := net.DialTimeout("udp", server, 4*time.Second)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		_ = conn.SetDeadline(time.Now().Add(4 * time.Second))
+		if _, err := conn.Write(query); err != nil {
+			_ = conn.Close()
+			lastErr = err
+			continue
+		}
+		buf := make([]byte, 2048)
+		n, err := conn.Read(buf)
+		_ = conn.Close()
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		if n < 12 {
+			lastErr = fmt.Errorf("short DNS response (%d bytes) from %s", n, server)
+			continue
+		}
+		return parseDNSCAAResponse(buf[:n]), nil
 	}
-	buf := make([]byte, 2048)
-	n, err := conn.Read(buf)
-	if err != nil || n < 12 {
-		return nil
-	}
-	return parseDNSCAAResponse(buf[:n])
+	return nil, fmt.Errorf("CAA lookup failed for %s across %d resolver(s): %w", domain, len(servers), lastErr)
 }
 
 func buildDNSQuery(domain string, qtype uint16) []byte {

@@ -1,115 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 300" width="1120" height="300" role="img" aria-label="secopt autofix and scaffold">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 448" width="1160" height="448" role="img" aria-label="Secopt v0.1.0 safe autofix and hardened scaffold flow">
   <defs>
-    <linearGradient id="p4_bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#07101F"/>
-      <stop offset="55%" stop-color="#0A1629"/>
-      <stop offset="100%" stop-color="#0D1E36"/>
-    </linearGradient>
-    <linearGradient id="p4_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#CFFAFE"/>
-      <stop offset="30%" stop-color="#22D3EE"/>
-      <stop offset="100%" stop-color="#0E7490"/>
-    </linearGradient>
-    <linearGradient id="p4_card" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#11223D"/>
-      <stop offset="100%" stop-color="#0B172B"/>
-    </linearGradient>
-    <linearGradient id="p4_card_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#10324C"/>
-      <stop offset="100%" stop-color="#0A1F34"/>
-    </linearGradient>
-    <linearGradient id="p4_card_pass" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0D312E"/>
-      <stop offset="100%" stop-color="#081E20"/>
-    </linearGradient>
-    <linearGradient id="p4_card_warn" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2E2311"/>
-      <stop offset="100%" stop-color="#1A140B"/>
-    </linearGradient>
-    <linearGradient id="p4_card_err" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#381324"/>
-      <stop offset="100%" stop-color="#1E0B15"/>
-    </linearGradient>
-    <pattern id="p4_hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-      <line x1="0" y1="0" x2="0" y2="12" stroke="#38BDF8" stroke-width="0.6" opacity="0.065"/>
-    </pattern>
-    <pattern id="p4_dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="1" cy="1" r="0.85" fill="#67E8F9" opacity="0.10"/>
-    </pattern>
-    <marker id="p4_arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22D3EE"/>
+    <marker id="fs_arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#647D9E"/>
     </marker>
-    <marker id="p4_arr_pass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34D399"/>
-    </marker>
-    <marker id="p4_arr_warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FBBF24"/>
-    </marker>
-    <marker id="p4_arr_err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FB7185"/>
-    </marker>
-    <marker id="p4_arr_muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    <marker id="fs_arr_danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#E87A83"/>
     </marker>
   </defs>
 
-  <rect width="1120" height="300" rx="16" fill="url(#p4_bg)"/>
-  <rect width="1120" height="300" rx="16" fill="url(#p4_hatch)"/>
-  <rect width="1120" height="300" rx="16" fill="url(#p4_dots)"/>
-  <g>
-    <ellipse cx="560" cy="150" rx="291" ry="108" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.055"/>
-    <ellipse cx="560" cy="150" rx="358" ry="132" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.048"/>
-    <ellipse cx="560" cy="150" rx="425" ry="156" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.041"/>
-    <ellipse cx="560" cy="150" rx="492" ry="180" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.034"/>
-    <ellipse cx="560" cy="150" rx="560" ry="203" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.027"/>
+  <!-- Solid matte canvas (no background grid) -->
+  <rect width="1160" height="448" fill="#0B1220"/>
+
+  <!-- Outer panel -->
+  <rect x="16" y="16" width="1128" height="416" rx="20" fill="#0F1829" stroke="#22324D" stroke-width="1"/>
+
+  <!-- Header -->
+  <g transform="translate(44, 34)">
+    <rect width="38" height="38" rx="8" fill="#142038" stroke="#22324D" stroke-width="1"/>
+    <g transform="translate(11, 3) scale(0.052)">
+      <g transform="translate(-354, -120)">
+        <g fill="#45C4E0">
+          <rect x="486" y="170" width="52" height="410"/>
+          <path d="M538 210H566V192H632V226H608V246H584V264H608V284H632V318H566V298H538Z"/>
+          <rect x="476" y="140" width="72" height="35" rx="12"/>
+          <rect x="476" y="337" width="72" height="33" rx="10"/>
+          <rect x="476" y="548" width="72" height="33" rx="10"/>
+          <path fill-rule="evenodd" d="M486 578H538C540 612 578 628 648 626V692C648 780 590 838 512 884C434 838 376 780 376 692V626C446 628 484 612 486 578ZM512 626C532 654 570 669 606 668V695C606 756 570 800 512 838C454 800 418 756 418 695V668C454 669 492 654 512 626Z"/>
+        </g>
+        <rect x="497" y="178" width="10" height="368" fill="#B8F1FA"/>
+      </g>
+    </g>
   </g>
-  <rect x="1" y="1" width="1118" height="298" rx="15" fill="none" stroke="#1E3A5F" stroke-width="1.3"/>
-  <rect x="9" y="9" width="1102" height="282" rx="10" fill="none" stroke="#22D3EE" stroke-width="0.6" stroke-dasharray="3 6" opacity="0.25"/>
+  <text x="96" y="52" font-family="'Funnel Sans', system-ui, sans-serif" font-size="18" font-weight="700" fill="#E6F0F7">Safe Auto-Fix &amp; Hardened Scaffolding (v0.1.0)</text>
+  <text x="96" y="70" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" fill="#93A8C4">secopt fix [path] [--dry-run|--apply|--allow-delete]  ·  secopt scaffold --type all</text>
+  <text x="1114" y="58" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" fill="#93A8C4">5 safe fixers · 9 embed templates</text>
+  <line x1="44" y1="88" x2="1116" y2="88" stroke="#22324D" stroke-width="1"/>
 
-  <!-- Top Header -->
-  <g transform="translate(28, 22)">
-    <rect width="30" height="30" rx="7" fill="#0D1E36" stroke="#22D3EE" stroke-width="1" stroke-opacity="0.55"/>
-    <path d="M10.2 13 V10.2 A4.8 4.8 0 0 1 19.8 10.2 V13" fill="none" stroke="url(#p4_cyan)" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M7.8 13 H22.2 V19 C22.2 22.8 19 25.4 15 26 C11 25.4 7.8 22.8 7.8 19 Z" fill="url(#p4_cyan)"/>
-    <circle cx="15" cy="16.4" r="1.8" fill="#07101F"/>
-    <rect x="14.2" y="17.7" width="1.6" height="2.4" fill="#07101F"/>
-    <path d="M12.3 19.9 H17.7 V21.6 C17.7 22.8 16.5 23.7 15 24.2 C13.5 23.7 12.3 22.8 12.3 21.6 Z" fill="#07101F"/>
-  </g>
-  <text x="72" y="38" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700" fill="#F8FAFC">Safe Auto-Fix &amp; Hardened Templates</text>
-  <text x="72" y="55" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">secopt fix [path] [--apply]  ·  secopt scaffold --type all</text>
-  <line x1="28" y1="70" x2="1092" y2="70" stroke="#1E3A5F" stroke-width="1.1"/>
+  <!-- TRACK A: AUTO-FIX -->
+  <text x="44" y="114" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#93A8C4">TRACK A · DETERMINISTIC AUTO-FIX (5 SAFE FIXERS)</text>
 
-  <!-- Track 1: Auto-Fix -->
-  <rect x="32" y="96" width="250" height="82" rx="10" fill="url(#p4_card_cyan)" stroke="#22D3EE" stroke-width="1.4"/>
-  <text x="157" y="131" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#F0FDFA">secopt fix</text>
-  <text x="157" y="156" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#BAE6FD">Safe deterministic patches</text>
+  <!-- A1: 5 safe fixers -->
+  <rect x="44" y="128" width="212" height="106" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="150" y="152" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#E6F0F7">5 Safe Fixers</text>
+  <text x="150" y="171" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">FIX-ROBOTS · FIX-GITIGNORE</text>
+  <text x="150" y="186" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">FIX-ESBUILD-DROP</text>
+  <text x="150" y="201" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">FIX-SOURCEMAP-CLEAN</text>
+  <text x="150" y="216" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">FIX-ADMIN-HINT</text>
 
-  <rect x="346" y="96" width="318" height="82" rx="10" fill="url(#p4_card)" stroke="#254C78" stroke-width="1.2"/>
-  <text x="505" y="131" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">Preview First (--dry-run)</text>
-  <text x="505" y="156" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#94A3B8">Prints unified diff without writing</text>
+  <!-- A2: Dry-run default + Backup policy -->
+  <rect x="292" y="128" width="206" height="106" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="395" y="152" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#E6F0F7">Preview &amp; Backup</text>
+  <text x="395" y="172" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#E6F0F7">--dry-run (default)</text>
+  <text x="395" y="190" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">Unified diff · no disk writes</text>
+  <text x="395" y="209" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#E6F0F7">.secopt-backup/&lt;ts&gt;/</text>
+  <text x="395" y="224" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10" fill="#93A8C4">vs --allow-delete (.map)</text>
 
-  <rect x="728" y="96" width="360" height="82" rx="10" fill="url(#p4_card_pass)" stroke="#34D399" stroke-width="1.3"/>
-  <text x="908" y="131" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#6EE7B7">Atomic Apply (--apply)</text>
-  <text x="908" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#A7F3D0">temp -&gt; fsync -&gt; rename</text>
+  <!-- A3: Security Checkpoint Shield — isComplexViteConfig guard -->
+  <path d="M538 124 H722 V190 C722 222 682 238 630 254 C578 238 538 222 538 190 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="630" y="150" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#E6F0F7">isComplexViteConfig</text>
+  <text x="630" y="167" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#E6F0F7">Safety Guard</text>
+  <text x="630" y="187" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#E6F0F7">simple config -&gt; .bak</text>
+  <text x="630" y="204" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10" fill="#93A8C4">AST/token checks before</text>
+  <text x="630" y="219" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10" fill="#93A8C4">esbuild.drop patch</text>
 
-  <!-- Track 2: Scaffold -->
-  <rect x="32" y="198" width="250" height="82" rx="10" fill="url(#p4_card_cyan)" stroke="#22D3EE" stroke-width="1.4"/>
-  <text x="157" y="233" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#F0FDFA">secopt scaffold</text>
-  <text x="157" y="258" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#BAE6FD">Validated domain &amp; port</text>
+  <!-- A4a: Atomic write PASS -->
+  <rect x="764" y="128" width="184" height="68" rx="8" fill="#45C4E0"/>
+  <text x="856" y="156" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0B1220">ATOMIC WRITE</text>
+  <text x="856" y="176" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.8" font-weight="600" fill="#0B1220">temp-&gt;fsync-&gt;rename</text>
 
-  <rect x="346" y="198" width="318" height="82" rx="10" fill="url(#p4_card)" stroke="#254C78" stroke-width="1.2"/>
-  <text x="505" y="233" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">9 Embedded Templates</text>
-  <text x="505" y="258" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#94A3B8">Caddy, Nginx, Docker, Systemd, Backup</text>
+  <!-- A4b: Skipped unsafe -->
+  <rect x="970" y="128" width="142" height="68" rx="8" fill="#142038" stroke="#E87A83" stroke-width="1.5"/>
+  <text x="1041" y="155" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#E87A83">SKIPPED</text>
+  <text x="1041" y="174" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#E6F0F7">unsafe / complex</text>
 
-  <rect x="728" y="198" width="360" height="82" rx="10" fill="url(#p4_card_pass)" stroke="#34D399" stroke-width="1.3"/>
-  <text x="908" y="233" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#6EE7B7">Self-Audited Output</text>
-  <text x="908" y="258" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#A7F3D0">Passes internal/infra with 0 high/critical</text>
+  <!-- Divider between tracks -->
+  <line x1="44" y1="268" x2="1116" y2="268" stroke="#22324D" stroke-width="1" stroke-dasharray="5 5"/>
+
+  <!-- TRACK B: SCAFFOLD -->
+  <text x="44" y="290" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#93A8C4">TRACK B · HARDENED INFRA SCAFFOLD (9 //go:embed TEMPLATES)</text>
+
+  <!-- B1: Validated inputs -->
+  <rect x="44" y="304" width="212" height="82" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="150" y="331" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#E6F0F7">secopt scaffold</text>
+  <text x="150" y="351" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#E6F0F7">--domain --port --user</text>
+  <text x="150" y="369" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.5" fill="#93A8C4">Strict input validation</text>
+
+  <!-- B2: 9 Embedded templates -->
+  <rect x="292" y="304" width="246" height="82" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="415" y="328" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#E6F0F7">9 //go:embed Templates</text>
+  <text x="415" y="348" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#E6F0F7">caddy · nginx · systemd · docker</text>
+  <text x="415" y="363" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.2" fill="#93A8C4">cloudflared · pb-env · pb-migration</text>
+  <text x="415" y="377" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.2" fill="#93A8C4">robots · backup (10 blueprint fixes)</text>
+
+  <!-- B3: Security Checkpoint Shield — internal/infra 0-finding validation -->
+  <path d="M578 286 H766 V344 C766 372 726 386 672 400 C618 386 578 372 578 344 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="672" y="314" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#E6F0F7">internal/infra</text>
+  <text x="672" y="331" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#E6F0F7">Self-Validation</text>
+  <text x="672" y="352" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.8" fill="#45C4E0">0 findings verified</text>
+  <text x="672" y="369" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10" fill="#93A8C4">32 infra/blueprint rules</text>
+
+  <!-- B4: Final PASS output -->
+  <rect x="812" y="306" width="300" height="78" rx="8" fill="#45C4E0"/>
+  <text x="962" y="334" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="14" font-weight="700" fill="#0B1220">SAFE OUTPUT WRITTEN</text>
+  <text x="962" y="354" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#0B1220">0 findings · atomic write · --out dir</text>
+  <text x="962" y="371" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#0B1220">refuses overwrite unless --force</text>
+
+  <!-- Footer legend -->
+  <line x1="44" y1="404" x2="1116" y2="404" stroke="#22324D" stroke-width="1"/>
+  <rect x="44" y="411" width="12" height="12" rx="3" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="62" y="421" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.2" fill="#93A8C4">Process step</text>
+  <path d="M154 411 H166 V417.5 C166 420.5 163 422.5 160 423.5 C157 422.5 154 420.5 154 417.5 Z" fill="#142038" stroke="#45C4E0" stroke-width="1.8"/>
+  <text x="173" y="421" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.2" fill="#93A8C4">Safety / validation guard</text>
+  <rect x="322" y="411" width="12" height="12" rx="3" fill="#45C4E0"/>
+  <text x="340" y="421" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.2" fill="#93A8C4">PASS / atomic write</text>
+  <rect x="470" y="411" width="12" height="12" rx="3" fill="#142038" stroke="#E87A83" stroke-width="1.5"/>
+  <text x="488" y="421" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="10.2" fill="#93A8C4">Skipped unsafe</text>
+  <text x="1116" y="421" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#93A8C4">Secopt v0.1.0</text>
 
   <!-- Connectors -->
-  <g fill="none" stroke-width="1.8">
-    <path d="M282 137 H342" stroke="#22D3EE" marker-end="url(#p4_arr)"/>
-    <path d="M664 137 H724" stroke="#34D399" marker-end="url(#p4_arr_pass)"/>
-    <path d="M282 239 H342" stroke="#22D3EE" marker-end="url(#p4_arr)"/>
-    <path d="M664 239 H724" stroke="#34D399" marker-end="url(#p4_arr_pass)"/>
+  <g fill="none" stroke="#647D9E" stroke-width="1.5">
+    <!-- Track A -->
+    <path d="M256 181 H287" marker-end="url(#fs_arr)"/>
+    <path d="M498 181 H533" marker-end="url(#fs_arr)"/>
+    <path d="M722 162 H759" marker-end="url(#fs_arr)"/>
+    <!-- Complex config -> Skipped unsafe -->
+    <path d="M722 208 H746 V222 H1041 V201" stroke="#E87A83" marker-end="url(#fs_arr_danger)"/>
+    <!-- Track B -->
+    <path d="M256 345 H287" marker-end="url(#fs_arr)"/>
+    <path d="M538 345 H573" marker-end="url(#fs_arr)"/>
+    <path d="M766 345 H807" marker-end="url(#fs_arr)"/>
   </g>
 </svg>

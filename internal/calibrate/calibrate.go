@@ -61,7 +61,7 @@ func Calibrate(root string, entries []walker.FileEntry, forceLanguages []string)
 		if dir != "." {
 			depth = strings.Count(dir, "/") + 1
 		}
-		if depth <= 3 && isModuleManifest(base, p) {
+		if depth <= 3 && isModuleManifest(base, p) && !isNonProdManifestRoot(dir, e.IsTestFile) {
 			if dir == "." {
 				moduleRoots["."] = true
 			} else {
@@ -191,8 +191,8 @@ func Calibrate(root string, entries []walker.FileEntry, forceLanguages []string)
 			if strings.Contains(lower, "mysql") {
 				fwSet["mysql"] = true
 			}
-		case e.Language == model.LangGo:
-			if strings.Contains(content, "http.ListenAndServe") || strings.Contains(content, "http.Server") {
+		case e.Language == model.LangGo && !e.IsTestFile:
+			if hasGoHTTPServerHandler(content) {
 				hasHTTPServerHint = true
 			}
 		}
@@ -264,6 +264,40 @@ func isModuleManifest(base, relLower string) bool {
 	}
 	if strings.HasSuffix(path.Dir(relLower), "pb_hooks") {
 		return true
+	}
+	return false
+}
+
+func isNonProdManifestRoot(dir string, isTestFile bool) bool {
+	if isTestFile {
+		return true
+	}
+	if dir == "." {
+		return false
+	}
+	padded := "/" + strings.ToLower(strings.Trim(strings.ReplaceAll(dir, "\\", "/"), "/")) + "/"
+	for _, seg := range []string{"/test/", "/tests/", "/__tests__/", "/testdata/", "/fixtures/", "/example/", "/examples/", "/doc/", "/docs/", "/bench/", "/benchmarks/"} {
+		if strings.Contains(padded, seg) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasGoHTTPServerHandler(content string) bool {
+	for _, line := range strings.Split(content, "\n") {
+		t := strings.TrimSpace(line)
+		if t == "" || strings.HasPrefix(t, "//") || strings.HasPrefix(t, "/*") || strings.HasPrefix(t, "*") {
+			continue
+		}
+		if strings.Contains(t, "strings.Contains(") || strings.Contains(t, `"http.`) || strings.Contains(t, "`http.") {
+			continue
+		}
+		if strings.Contains(t, "http.ListenAndServe(") ||
+			strings.Contains(t, "http.NewServeMux(") ||
+			strings.Contains(t, "http.HandleFunc(") {
+			return true
+		}
 	}
 	return false
 }
@@ -528,11 +562,11 @@ func classifyScale(
 	if (hasFrontend || hasStatic) && !hasBackend && !hasHTTPServer {
 		return model.ScaleStaticSite
 	}
-	if hasBackend || hasHTTPServer {
-		return model.ScaleAPIBackend
-	}
 	if hasCmd && !hasHTTPServer && !hasBackend {
 		return model.ScaleCLITool
+	}
+	if hasBackend || hasHTTPServer {
+		return model.ScaleAPIBackend
 	}
 	return model.ScaleLibrary
 }

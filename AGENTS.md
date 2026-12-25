@@ -50,7 +50,7 @@ Always run the deterministic, zero-LLM `secopt` Go binary first — do **not** a
 
 ## 4. Anti-Tamper & Exit Code Contract
 
-**NEVER** silence findings by adding suppression pragmas (`nosemgrep`, `eslint-disable`, `trivy:ignore`, `#nosec`, `@ts-nocheck`, `secopt:ignore`) or weakening `.security-optimize.json` (`disable_rules`).
+**NEVER** silence findings by adding suppression pragmas (`nosemgrep`, `eslint-disable`, `trivy:ignore`, `#nosec`, `@ts-nocheck`, `secopt:ignore`) or weakening `.secopt.json` / `.security-optimize.json` (`disable_rules`, `ignore_paths`, `severity_overrides`, `fail_on`).
 
 - `0` — Clean pass
 - `1` — Findings meet/exceed `--fail-on` threshold (default `high`)
@@ -61,4 +61,5 @@ Always run the deterministic, zero-LLM `secopt` Go binary first — do **not** a
 
 - **Zero external deps:** Keep `go.mod` strictly at `0` `require` directives (100% Go stdlib), `0` Python files, and `0` runtime LLM calls.
 - **Strict versioning (`VERSIONING.md`):** Never increment the major digit `X` in `X.Y.Z` (owner-only by `@lustresense`). Advance `Y` or `Z` by `+1` at a time and keep `VERSION`, `internal/model/types.go`, manifests, `CHANGELOG.md`, and `README.md` synchronized.
+- **Locked Brand & Visual Identity (`visual-style/` & `assets/`):** All diagrams, banners, and documentation visuals **MUST** follow [`visual-style/visual-style.md`](visual-style/visual-style.md) (approved navy/cyan tokens, flat surfaces, shield security checkpoints, `#0A1222` text on `#45C4E0`, no neon glow filters). **NEVER** alter the logo, color tokens, typography, or files inside `visual-style/` without explicit authorization from `@lustresense`.
 - **Verify changes:** Run `./scripts/build.sh` (executes `go vet ./...`, `go test -race -count=1 ./...`, cross-compiles all 3 binaries, updates `bin/checksums.txt`) and `./bin/secopt-linux-amd64 all .` (must exit `0`).

@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" width="1280" height="900" role="img" aria-label="secopt v0.1.0 layered architecture">
+  <defs>
+    <marker id="arch_arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#647D9E"/>
+    </marker>
+  </defs>
+
+  <!-- Solid matte canvas background -->
+  <rect width="1280" height="900" fill="#0B1220"/>
+
+  <!-- Outer container panel -->
+  <rect x="24" y="24" width="1232" height="852" rx="20" fill="#0F1829" stroke="#22324D" stroke-width="1"/>
+
+  <!-- Header -->
+  <g transform="translate(56, 44)">
+    <rect width="40" height="44" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+    <g transform="translate(10.5, 4.5) scale(0.044)">
+      <g transform="translate(-354, -120)">
+        <g fill="#45C4E0">
+          <rect x="486" y="170" width="52" height="410"/>
+          <path d="M538 210H566V192H632V226H608V246H584V264H608V284H632V318H566V298H538Z"/>
+          <rect x="476" y="140" width="72" height="35" rx="12"/>
+          <rect x="476" y="337" width="72" height="33" rx="10"/>
+          <rect x="476" y="548" width="72" height="33" rx="10"/>
+          <path fill-rule="evenodd" d="M486 578H538C540 612 578 628 648 626V692C648 780 590 838 512 884C434 838 376 780 376 692V626C446 628 484 612 486 578ZM512 626C532 654 570 669 606 668V695C606 756 570 800 512 838C454 800 418 756 418 695V668C454 669 492 654 512 626Z"/>
+        </g>
+        <rect x="497" y="178" width="10" height="368" fill="#E6F0F7"/>
+      </g>
+    </g>
+  </g>
+  <text x="112" y="64" font-family="'Funnel Sans', system-ui, sans-serif" font-size="22" font-weight="700" fill="#E6F0F7">secopt v0.1.0 — Layered Architecture</text>
+  <text x="112" y="84" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="400" fill="#93A8C4">Pure Go 1.24 stdlib · Static binary · Zero external deps · Strict package boundaries</text>
+  <line x1="56" y1="104" x2="1224" y2="104" stroke="#22324D" stroke-width="1"/>
+
+  <!-- LAYER 1: CLI ENTRYPOINT -->
+  <text x="56" y="132" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">LAYER 1 · CLI ENTRYPOINT</text>
+  <rect x="56" y="144" width="1168" height="96" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="80" y="176" font-family="'Funnel Sans', system-ui, sans-serif" font-size="17" font-weight="700" fill="#E6F0F7">cmd/secopt</text>
+  <text x="196" y="176" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="400" fill="#93A8C4">run(args, stdout, stderr) · 13 subcommands</text>
+
+  <!-- Exit code pills -->
+  <rect x="868" y="156" width="80" height="26" rx="6" fill="#45C4E0"/>
+  <text x="908" y="173" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#0B1220">0 PASS</text>
+
+  <rect x="956" y="156" width="80" height="26" rx="6" fill="#142038" stroke="#EAB668" stroke-width="1.5"/>
+  <text x="996" y="173" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#EAB668">1 FIND</text>
+
+  <rect x="1044" y="156" width="72" height="26" rx="6" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="1080" y="173" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#93A8C4">2 ERR</text>
+
+  <rect x="1124" y="156" width="80" height="26" rx="6" fill="#142038" stroke="#E87A83" stroke-width="1.5"/>
+  <text x="1164" y="173" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#E87A83">3 TAMPER</text>
+
+  <text x="80" y="204" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#E6F0F7">Core (7):</text>
+  <text x="140" y="204" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">all · scan · hook · gate · infra · rules · version</text>
+  <text x="538" y="204" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#3B5275">|</text>
+  <text x="556" y="204" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#E6F0F7">Utility (6):</text>
+  <text x="624" y="204" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">init · calibrate · fix · scaffold · live · verify-hash</text>
+  <text x="80" y="226" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">Flag parsing, signal-aware context cancellation, exit-code contract, and orchestration</text>
+
+  <!-- Connectors L1 -> L2 -->
+  <path d="M244 240 V280" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+  <path d="M640 240 V280" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+  <path d="M1036 240 V280" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+
+  <!-- LAYER 2: CONFIG, DISCOVERY & CALIBRATION -->
+  <text x="56" y="270" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">LAYER 2 · CONFIG, DISCOVERY &amp; CALIBRATION</text>
+
+  <!-- internal/config -->
+  <rect x="56" y="282" width="376" height="108" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="80" y="314" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#E6F0F7">internal/config</text>
+  <text x="80" y="340" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#E6F0F7">.secopt.json canonical loader</text>
+  <text x="80" y="364" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">Symlink traversal guard · strict schema</text>
+
+  <!-- internal/walker SafeJoin (SHIELD checkpoint) -->
+  <path d="M452 282 H828 V344 C828 370 748 386 640 396 C532 386 452 370 452 344 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="640" y="312" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#E6F0F7">internal/walker · SafeJoin</text>
+  <text x="640" y="336" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#45C4E0">Security checkpoint · Root containment</text>
+  <text x="640" y="360" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">Test &amp; benchmark classifier · ignore rules</text>
+
+  <!-- internal/calibrate -->
+  <rect x="848" y="282" width="376" height="108" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="872" y="314" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#E6F0F7">internal/calibrate</text>
+  <text x="872" y="340" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#E6F0F7">12+ language &amp; stack detection</text>
+  <text x="872" y="364" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">Scale tiers · anti-overengineering presets</text>
+
+  <!-- Connectors L2 -> L3 -->
+  <path d="M194 390 V432" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+  <path d="M491 382 V432" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+  <path d="M789 382 V432" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+  <path d="M1086 390 V432" stroke="#647D9E" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arch_arr)"/>
+
+  <!-- LAYER 3: PARALLEL ANALYSIS & SECURITY ENGINES -->
+  <text x="56" y="422" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">LAYER 3 · PARALLEL ANALYSIS &amp; SECURITY ENGINES (179 RULES = 128 + 32 + 19)</text>
+
+  <!-- internal/rules (SHIELD checkpoint for comment_strip) -->
+  <path d="M56 434 H333 V544 C333 572 272 590 194.5 600 C117 590 56 572 56 544 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="194.5" y="462" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#E6F0F7">internal/rules</text>
+  <rect x="150" y="472" width="89" height="22" rx="6" fill="#0F1829" stroke="#3B5275" stroke-width="1"/>
+  <text x="194.5" y="487" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#E6F0F7">128 rules</text>
+  <text x="194.5" y="512" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#E6F0F7">comment_strip (/* */ · &lt;!-- --&gt;)</text>
+  <text x="194.5" y="532" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">Python docstrings · Go AST</text>
+  <text x="194.5" y="551" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#93A8C4">langBuckets O(1) dispatch</text>
+  <text x="194.5" y="570" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#E6F0F7">ScanWithContext · 2..8 workers</text>
+
+  <!-- internal/infra -->
+  <rect x="353" y="434" width="277" height="154" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="373" y="462" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#E6F0F7">internal/infra</text>
+  <rect x="536" y="446" width="76" height="22" rx="6" fill="#0F1829" stroke="#3B5275" stroke-width="1"/>
+  <text x="574" y="461" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#93A8C4">32 rules</text>
+  <text x="373" y="494" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#E6F0F7">Reverse proxies &amp; containers</text>
+  <text x="373" y="518" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">Caddy · Nginx · Docker · Systemd</text>
+  <text x="373" y="540" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">Hardening blueprints &amp; headers</text>
+  <text x="373" y="566" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#93A8C4">Deterministic config checks</text>
+
+  <!-- internal/gate (SHIELD checkpoint) -->
+  <path d="M650 434 H927 V544 C927 572 866 590 788.5 600 C711 590 650 572 650 544 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="788.5" y="462" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#E6F0F7">internal/gate</text>
+  <rect x="752" y="472" width="73" height="22" rx="6" fill="#0F1829" stroke="#E87A83" stroke-width="1"/>
+  <text x="788.5" y="487" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#E87A83">5 rules</text>
+  <text x="788.5" y="512" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="500" fill="#E6F0F7">Shell-free git diff runner</text>
+  <text x="788.5" y="532" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#E87A83">GATE-TMP-005 semantic JSON</text>
+  <text x="788.5" y="551" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#93A8C4">AGENTS.md / SKILL.md scan</text>
+  <text x="788.5" y="570" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#E6F0F7">Blocks suppression bypasses</text>
+
+  <!-- internal/livecheck (SHIELD checkpoint for safeDialControl) -->
+  <path d="M947 434 H1224 V544 C1224 572 1163 590 1085.5 600 C1008 590 947 572 947 544 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="1085.5" y="462" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#E6F0F7">internal/livecheck</text>
+  <rect x="1041" y="472" width="89" height="22" rx="6" fill="#0F1829" stroke="#3B5275" stroke-width="1"/>
+  <text x="1085.5" y="487" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#E6F0F7">14 probes</text>
+  <text x="1085.5" y="512" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#45C4E0">safeDialControl SSRF guard</text>
+  <text x="1085.5" y="532" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#93A8C4">--confirm-target guard</text>
+  <text x="1085.5" y="551" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#93A8C4">/etc/resolv.conf CAA lookup</text>
+  <text x="1085.5" y="570" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#93A8C4">HTTP headers · TLS 1.2+ · DNS</text>
+
+  <!-- Connectors L3 -> L4 -->
+  <path d="M194.5 600 V634" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+  <path d="M491.5 588 V634" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+  <path d="M788.5 600 V634" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+  <path d="M1085.5 600 V634" stroke="#647D9E" stroke-width="1.5" fill="none" marker-end="url(#arch_arr)"/>
+
+  <!-- LAYER 4: RUNTIME PROTECTION, REMEDIATION & OUTPUT -->
+  <text x="56" y="626" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">LAYER 4 · RUNTIME PROTECTION, REMEDIATION &amp; OUTPUT</text>
+
+  <!-- Row 1 -->
+  <rect x="56" y="636" width="376" height="74" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="80" y="665" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15" font-weight="600" fill="#E6F0F7">internal/hook</text>
+  <text x="80" y="689" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">9 targets · <tspan font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#E6F0F7">UserCacheDir</tspan> lockfile · AGY default deny</text>
+
+  <rect x="452" y="636" width="376" height="74" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="476" y="665" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15" font-weight="600" fill="#E6F0F7">internal/autofix</text>
+  <text x="476" y="689" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">5 safe fixers · <tspan font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#E6F0F7">.secopt-backup/</tspan> &amp; <tspan font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#E6F0F7">.bak</tspan> rollback</text>
+
+  <rect x="848" y="636" width="376" height="74" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="872" y="665" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15" font-weight="600" fill="#E6F0F7">internal/scaffold</text>
+  <text x="872" y="689" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">9 <tspan font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#E6F0F7">//go:embed</tspan> hardening templates (zero fetch)</text>
+
+  <!-- Row 2 -->
+  <rect x="56" y="724" width="376" height="74" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="80" y="753" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15" font-weight="600" fill="#E6F0F7">internal/model</text>
+  <text x="80" y="777" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#93A8C4">baseline.v1 schema · GATE-TMP-* never muted</text>
+
+  <rect x="452" y="724" width="376" height="74" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="476" y="753" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15" font-weight="600" fill="#E6F0F7">internal/report</text>
+  <text x="476" y="777" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#E6F0F7">text (--group-by-rule) · json · SARIF 2.1.0 · md</text>
+
+  <!-- Final verified outcome node: solid #45C4E0 with #0B1220 text -->
+  <rect x="848" y="724" width="376" height="74" rx="8" fill="#45C4E0"/>
+  <text x="872" y="753" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15" font-weight="700" fill="#0B1220">internal/checksum · VERIFIED</text>
+  <text x="872" y="777" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="500" fill="#0B1220">SHA-256 constant-time binary &amp; asset verification</text>
+
+  <!-- Bottom invariant strip -->
+  <rect x="56" y="814" width="1168" height="42" rx="8" fill="#142038" stroke="#22324D" stroke-width="1"/>
+  <text x="640" y="840" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="400" fill="#93A8C4">0 external go.mod deps · 179 rules (128 + 32 + 19) · 0 Python · 0 LLM runtime · CGO_ENABLED=0</text>
+</svg>

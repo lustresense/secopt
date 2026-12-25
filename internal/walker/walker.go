@@ -135,7 +135,10 @@ func IsTestFile(relPath string) bool {
 	}
 
 	padded := "/" + strings.TrimPrefix(p, "/")
-	for _, seg := range []string{"/tests/", "/test/", "/__tests__/", "/__mocks__/", "/fixtures/", "/testdata/", "/examples/"} {
+	if strings.HasPrefix(base, "benchmark_") || strings.Contains(padded, "/benchmark_") {
+		return true
+	}
+	for _, seg := range []string{"/tests/", "/test/", "/__tests__/", "/__mocks__/", "/fixtures/", "/testdata/", "/examples/", "/benchmarks/", "/bench/"} {
 		if strings.Contains(padded, seg) {
 			return true
 		}

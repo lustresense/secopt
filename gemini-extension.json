@@ -1,6 +1,6 @@
 {
   "name": "secopt",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Secopt - Security Optimizer: zero-LLM polyglot security optimizer & deterministic gate in pure Go by Lustresense.",
   "contextFileName": "AGENTS.md"
 }

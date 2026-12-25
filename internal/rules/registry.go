@@ -115,9 +115,35 @@ type fileRule struct {
 func (r fileRule) Meta() model.RuleMeta                                { return r.meta }
 func (r fileRule) Check(sc *ScanContext, file walker.FileEntry) []model.Finding { return r.check(sc, file) }
 
-// Registry holds all built-in rules.
+type indexedRule struct {
+	rule    Rule
+	upperID string
+	isLine  bool
+	lr      lineRule
+}
+
+// Registry holds all built-in rules and pre-indexed language buckets.
 type Registry struct {
-	rules []Rule
+	rules          []Rule
+	universalRules []indexedRule
+	langBuckets    map[model.Language][]indexedRule
+	buildRules     []indexedRule
+}
+
+var knownLanguages = []model.Language{
+	model.LangUniversal,
+	model.LangJSTS,
+	model.LangGo,
+	model.LangPython,
+	model.LangRust,
+	model.LangPHP,
+	model.LangJVM,
+	model.LangDotNet,
+	model.LangRuby,
+	model.LangCPP,
+	model.LangShellCI,
+	model.LangBaaSDB,
+	model.LangInfra,
 }
 
 var (
@@ -142,6 +168,7 @@ func DefaultRegistry() *Registry {
 		r.register(rubyRules()...)
 		r.register(cppRules()...)
 		r.register(baasDBRules()...)
+		r.buildIndex()
 		defaultReg = r
 	})
 	return defaultReg
@@ -149,6 +176,38 @@ func DefaultRegistry() *Registry {
 
 func (r *Registry) register(rules ...Rule) {
 	r.rules = append(r.rules, rules...)
+}
+
+func (r *Registry) buildIndex() {
+	buckets := make(map[model.Language][]indexedRule, len(knownLanguages))
+	for _, lang := range knownLanguages {
+		buckets[lang] = make([]indexedRule, 0, len(r.rules)/2)
+	}
+	var buildRules []indexedRule
+
+	for _, rule := range r.rules {
+		meta := rule.Meta()
+		upperID := strings.ToUpper(meta.ID)
+		lr, isLine := rule.(lineRule)
+		ir := indexedRule{
+			rule:    rule,
+			upperID: upperID,
+			isLine:  isLine,
+			lr:      lr,
+		}
+		if upperID == "JS-011" || upperID == "JS-012" {
+			buildRules = append(buildRules, ir)
+		}
+		for _, lang := range knownLanguages {
+			if matchesRuleLanguage(meta.Languages, lang) {
+				buckets[lang] = append(buckets[lang], ir)
+			}
+		}
+	}
+
+	r.langBuckets = buckets
+	r.universalRules = buckets[model.LangUniversal]
+	r.buildRules = buildRules
 }
 
 // Rules returns all registered file-level rules.
@@ -174,6 +233,15 @@ func AllRuleMetas() []model.RuleMeta {
 
 // Scan executes calibrated built-in rules, custom org rules, and cross-file rules concurrently.
 func (r *Registry) Scan(sc *ScanContext, entries []walker.FileEntry) []model.Finding {
+	return r.ScanWithContext(context.Background(), sc, entries)
+}
+
+// ScanWithContext executes calibrated built-in rules, custom org rules, and cross-file rules
+// using a bounded concurrent worker pool while respecting ctx cancellation.
+func (r *Registry) ScanWithContext(ctx context.Context, sc *ScanContext, entries []walker.FileEntry) []model.Finding {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	if len(entries) == 0 && len(sc.GitTrackedFiles) == 0 {
 		return nil
 	}
@@ -196,29 +264,52 @@ func (r *Registry) Scan(sc *ScanContext, entries []walker.FileEntry) []model.Fin
 
 	// File-scoped rule scan via bounded worker pool.
 	if len(entries) > 0 {
-		jobs := make(chan walker.FileEntry, len(entries))
-		for _, e := range entries {
-			jobs <- e
-		}
-		close(jobs)
-
+		jobs := make(chan walker.FileEntry, workers*2)
 		var wg sync.WaitGroup
 		for w := 0; w < workers; w++ {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
 				var local []model.Finding
-				for file := range jobs {
-					local = append(local, r.scanOneFile(sc, file)...)
-				}
-				if len(local) > 0 {
-					mu.Lock()
-					allFindings = append(allFindings, local...)
-					mu.Unlock()
+				for {
+					select {
+					case <-ctx.Done():
+						if len(local) > 0 {
+							mu.Lock()
+							allFindings = append(allFindings, local...)
+							mu.Unlock()
+						}
+						return
+					case file, ok := <-jobs:
+						if !ok {
+							if len(local) > 0 {
+								mu.Lock()
+								allFindings = append(allFindings, local...)
+								mu.Unlock()
+							}
+							return
+						}
+						local = append(local, r.scanOneFile(sc, file)...)
+					}
 				}
 			}()
 		}
+
+		for _, e := range entries {
+			select {
+			case <-ctx.Done():
+				break
+			case jobs <- e:
+				continue
+			}
+			break
+		}
+		close(jobs)
 		wg.Wait()
+	}
+
+	if ctx.Err() != nil {
+		return model.DeduplicateAndSort(allFindings)
 	}
 
 	// Repo-level checks (e.g., SEC-006 git ls-files tracked secrets/binaries).
@@ -262,21 +353,38 @@ func (r *Registry) ScanSnippet(relPath string, content []byte, cfg *config.Confi
 	return model.DeduplicateAndSort(r.scanOneFile(sc, entry))
 }
 
+func (r *Registry) rulesForFile(file walker.FileEntry) []indexedRule {
+	if file.IsBuildOut {
+		return r.buildRules
+	}
+	if r.langBuckets != nil {
+		if bucket, ok := r.langBuckets[file.Language]; ok {
+			return bucket
+		}
+		return r.universalRules
+	}
+	return nil
+}
+
 func (r *Registry) scanOneFile(sc *ScanContext, file walker.FileEntry) []model.Finding {
 	var out []model.Finding
-	for _, rule := range r.rules {
-		meta := rule.Meta()
-		if !r.ruleEnabled(sc, meta.ID) {
+	var stripped []string
+	if !file.IsBinary && !file.IsTooLarge && len(file.Content) > 0 {
+		stripped = StripMultilineComments(SplitLines(file.Content), file.Language)
+	}
+
+	bucket := r.rulesForFile(file)
+	for i := range bucket {
+		ir := &bucket[i]
+		if !r.ruleEnabledUpper(sc, ir.upperID) {
 			continue
 		}
-		if !matchesRuleLanguage(meta.Languages, file.Language) {
-			continue
+		var hits []model.Finding
+		if ir.isLine && stripped != nil {
+			hits = ir.lr.check(sc, file, stripped)
+		} else {
+			hits = ir.rule.Check(sc, file)
 		}
-		// Skip scanning non-build rules against build output bundles.
-		if file.IsBuildOut && meta.ID != "JS-011" && meta.ID != "JS-012" {
-			continue
-		}
-		hits := rule.Check(sc, file)
 		for _, f := range hits {
 			f.Severity = sc.Config.EffectiveSeverity(f.RuleID, f.Severity)
 			f.IsTestFile = file.IsTestFile
@@ -288,18 +396,21 @@ func (r *Registry) scanOneFile(sc *ScanContext, file walker.FileEntry) []model.F
 	}
 
 	// Custom org rules from .security-optimize.json.
-	if !file.IsBinary && !file.IsTooLarge && !file.IsBuildOut && len(file.Content) > 0 && sc.Config != nil {
+	if !file.IsBinary && !file.IsTooLarge && !file.IsBuildOut && len(file.Content) > 0 && sc.Config != nil && len(sc.Config.CustomRules) > 0 {
 		out = append(out, runCustomRules(sc, file)...)
 	}
 	return out
 }
 
 func (r *Registry) ruleEnabled(sc *ScanContext, ruleID string) bool {
-	id := strings.ToUpper(ruleID)
-	if sc.Config != nil && sc.Config.IsDisabled(id) {
+	return r.ruleEnabledUpper(sc, strings.ToUpper(ruleID))
+}
+
+func (r *Registry) ruleEnabledUpper(sc *ScanContext, upperID string) bool {
+	if sc.Config != nil && sc.Config.IsDisabled(upperID) {
 		return false
 	}
-	if len(sc.OnlyRules) > 0 && !sc.OnlyRules[id] {
+	if len(sc.OnlyRules) > 0 && !sc.OnlyRules[upperID] {
 		return false
 	}
 	return true

@@ -23,7 +23,7 @@ var (
 	reSecretIdent       = regexp.MustCompile(`(?i)\b(?:token|secret|key|nonce|iv|salt|password|session|otp|csrf)\b`)
 	reBrokenCipher      = regexp.MustCompile(`(?i)\b(?:des\.NewCipher|des\.NewTripleDESCipher|rc4\.NewCipher|DES|3DES|TripleDES|RC2|RC4|ARC4|Blowfish)\b`)
 	reCryptoContext     = regexp.MustCompile(`(?i)(?:NewCipher|createCipher|Cipher\.getInstance|CryptoJS\.|DESede|algorithm\s*[:=]|cipher\s*[:=])`)
-	reFixedNonce        = regexp.MustCompile(`(?i)(?:iv|nonce)\s*[:=]\s*(?:Buffer\.alloc\(\s*\d+\s*\)|b"\\x00"|["'][A-Za-z0-9+/=_-]{8,32}["']|make\(\[\]byte,\s*\d+\s*\))`)
+	reFixedNonce        = regexp.MustCompile(`(?i)\b(?:iv|nonce)\b\s*[:=]\s*(?:Buffer\.alloc\(\s*\d+\s*\)|b"\\x00"|["'][A-Za-z0-9+/=_-]{8,32}["']|make\(\[\]byte,\s*\d+\s*\))`)
 	reHashAsMac         = regexp.MustCompile(`(?i)\b(?:sha256|sha512|sha1|md5|hashlib\.sha256|hashlib\.md5|createHash\(["'](?:sha256|sha512|md5|sha1)["']\)\.(?:update)?)\s*\([^)]*(?:secret|key|hmac_key)\s*\+`)
 	reJWTNoVerify       = regexp.MustCompile(`(?i)\bjwt\.decode\s*\([^)]*verify\s*=\s*False|verify_signature["']?\s*[:=]\s*False|"alg"\s*:\s*"none"|algorithms\s*[:=]\s*\[\s*["']none["']\s*\]|\bjwt\.ParseUnverified\s*\(`)
 	reFallbackSecret    = regexp.MustCompile(`(?i)(?:process\.env\.\w*(?:SECRET|JWT|KEY|TOKEN)\w*\s*\|\|\s*["'][^"']+["']|os\.environ\.get\(\s*["']\w*(?:SECRET|JWT|KEY|TOKEN)\w*["']\s*,\s*["'][^"']+["']|os\.Getenv\(\s*["']\w*(?:SECRET|JWT|KEY|TOKEN)\w*["'])`)
@@ -138,6 +138,10 @@ func universalCryptoRules() []Rule {
 				var out []model.Finding
 				for i, line := range lines {
 					if IsCommentLine(line, file.Language) {
+						continue
+					}
+					lower := strings.ToLower(line)
+					if strings.Contains(lower, "http-equiv") || strings.Contains(lower, "<meta") {
 						continue
 					}
 					if reFixedNonce.MatchString(line) {

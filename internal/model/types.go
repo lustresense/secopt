@@ -11,7 +11,7 @@ const (
 	ToolName    = "secopt"
 	BrandTitle  = "Secopt - Security Optimizer"
 	BinaryName  = "secopt"
-	ToolVersion = "0.0.1"
+	ToolVersion = "0.1.0"
 	Author      = "Lustresense"
 	AuthorURL   = "https://lustresense.me"
 )
@@ -316,7 +316,7 @@ func DetermineExitCode(findings []Finding, failOn Severity, tampered bool) int {
 		return ExitTamper
 	}
 	for _, f := range findings {
-		if strings.HasPrefix(f.RuleID, "GATE-TMP-") {
+		if strings.HasPrefix(f.RuleID, "GATE-TMP-") && SeverityRank(f.Severity) >= SeverityRank(SevHigh) {
 			return ExitTamper
 		}
 	}

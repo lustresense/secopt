@@ -16,6 +16,7 @@ var (
 	reDBURI           = regexp.MustCompile(`(?i)\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis)://[^:\s'"]+:([^@\s'"]+)@([^\s'"]+)`)
 	reSecretAssign    = regexp.MustCompile(`(?i)\b(?:secret|api_key|apikey|token|passwd|password|private_key|auth_key)\b\s*[:=]\s*["']([^"'\s]{20,128})["']`)
 	reDefaultAdminPwd = regexp.MustCompile(`(?i)(?:(?:admin|init|bootstrap|root)_?password|password)\s*[:=]\s*["'](?:admin|password|123456|root)["']`)
+	reSecretTypeConst = regexp.MustCompile(`(?:FieldType\w*|TypePassword)\s*=|^\s*const\s+.*Type.*=`)
 	reDefaultAdminUI  = regexp.MustCompile(`(?i)(?:default\s*:\s*admin|placeholder\s*=\s*["']admin["'])`)
 	reCurlPipeSh      = regexp.MustCompile(`(?i)(?:curl\s+[^|\n]+\|\s*(?:sudo\s+)?(?:sh|bash)|wget\s+[^|\n]*-O-\s*[^|\n]*\|\s*(?:sudo\s+)?(?:sh|bash)|\biex\s*\(\s*irm\b)`)
 	reReleasesLatest  = regexp.MustCompile(`(?i)/releases/latest/download/|releases/latest`)
@@ -145,6 +146,9 @@ func universalSecretRules() []Rule {
 						f.Fixable = true
 						out = append(out, f)
 					} else if reDefaultAdminPwd.MatchString(line) && !strings.HasSuffix(file.Base, ".example") && !strings.Contains(strings.ToLower(file.RelPath), "example") {
+						if reSecretTypeConst.MatchString(line) {
+							continue
+						}
 						f := makeFinding(secretMeta("SEC-005"), file, i+1, RedactSecret(line, nil), "")
 						f.Fixable = false
 						out = append(out, f)
@@ -282,11 +286,16 @@ func checkGitTrackedFiles(sc *ScanContext) []model.Finding {
 			bad = true
 		}
 		if bad {
+			isTest := walker.IsTestFile(rel)
+			sev := sc.Config.EffectiveSeverity(meta.ID, meta.Severity)
+			if isTest && !sc.Config.IncludeTests {
+				sev = model.SevInfo
+			}
 			out = append(out, model.Finding{
 				RuleID:      meta.ID,
 				Category:    meta.Category,
 				Language:    model.LangUniversal,
-				Severity:    sc.Config.EffectiveSeverity(meta.ID, meta.Severity),
+				Severity:    sev,
 				Confidence:  model.ConfHigh,
 				Title:       meta.Title,
 				Message:     "Tracked sensitive/binary file in Git: " + rel,

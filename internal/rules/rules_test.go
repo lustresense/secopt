@@ -283,3 +283,174 @@ func TestSourceMapInBuildOutput(t *testing.T) {
 		t.Fatalf("expected JS-011 on leaked .map file, got %+v", findings)
 	}
 }
+
+func TestScanParityWithSequential(t *testing.T) {
+	reg := DefaultRegistry()
+	cfg := config.Default()
+	entries := []walker.FileEntry{
+		{
+			RelPath:  "src/app.ts",
+			Base:     "app.ts",
+			Ext:      ".ts",
+			Language: model.LangJSTS,
+			Content:  []byte("import cp from 'child_process';\ncp.exec(`ls ${dir}`);\nel.innerHTML = userInput;\nconst ok = sig === expected;\n"),
+		},
+		{
+			RelPath:  "server/main.go",
+			Base:     "main.go",
+			Ext:      ".go",
+			Language: model.LangGo,
+			Content:  []byte("package main\nimport (\"crypto/tls\"; \"net/http\")\nfunc f() {\n _ = &tls.Config{InsecureSkipVerify: true}\n _ = &http.Server{Addr: \":8080\"}\n}\n"),
+		},
+		{
+			RelPath:  "ml/load.py",
+			Base:     "load.py",
+			Ext:      ".py",
+			Language: model.LangPython,
+			Content:  []byte("import pickle, yaml\nx = pickle.loads(b)\ny = yaml.load(txt)\nDEBUG = True\n"),
+		},
+		{
+			RelPath:  "pb_hooks/main.pb.js",
+			Base:     "main.pb.js",
+			Ext:      ".js",
+			Language: model.LangBaaSDB,
+			Content:  []byte("const ip = e.realIP();\ncreateRule: ''\nel.innerHTML = userInput;\n"),
+		},
+		{
+			RelPath:  "src/mem.c",
+			Base:     "mem.c",
+			Ext:      ".c",
+			Language: model.LangCPP,
+			Content:  []byte("strcpy(dst, src);\nprintf(userMsg);\n"),
+		},
+		{
+			RelPath:    "dist/assets/index.js.map",
+			Base:       "index.js.map",
+			Ext:        ".map",
+			Language:   model.LangUniversal,
+			IsBuildOut: true,
+		},
+		{
+			RelPath:  "docs/notes.txt",
+			Base:     "notes.txt",
+			Ext:      ".txt",
+			Language: model.LangUniversal,
+			Content:  []byte("just plain notes\n"),
+		},
+	}
+
+	sc := NewScanContext("", nil, cfg, entries, false)
+	sc.SnippetMode = true
+
+	got := reg.Scan(sc, entries)
+
+	// Reference naive sequential scan over every rule in reg.rules.
+	var wantRaw []model.Finding
+	for _, file := range entries {
+		var stripped []string
+		if !file.IsBinary && !file.IsTooLarge && len(file.Content) > 0 {
+			stripped = StripMultilineComments(SplitLines(file.Content), file.Language)
+		}
+		for _, rule := range reg.rules {
+			meta := rule.Meta()
+			if !reg.ruleEnabled(sc, meta.ID) {
+				continue
+			}
+			if !matchesRuleLanguage(meta.Languages, file.Language) {
+				continue
+			}
+			if file.IsBuildOut && meta.ID != "JS-011" && meta.ID != "JS-012" {
+				continue
+			}
+			var hits []model.Finding
+			if lr, ok := rule.(lineRule); ok && stripped != nil {
+				hits = lr.check(sc, file, stripped)
+			} else {
+				hits = rule.Check(sc, file)
+			}
+			for _, f := range hits {
+				f.Severity = sc.Config.EffectiveSeverity(f.RuleID, f.Severity)
+				f.IsTestFile = file.IsTestFile
+				if file.IsTestFile && !sc.Config.IncludeTests && f.RuleID != "SEC-001" && !strings.HasPrefix(f.RuleID, "GATE-TMP-") {
+					f.Severity = model.SevInfo
+				}
+				wantRaw = append(wantRaw, f)
+			}
+		}
+	}
+	want := model.DeduplicateAndSort(wantRaw)
+
+	if len(got) != len(want) {
+		t.Fatalf("parity mismatch: got %d findings, want %d", len(got), len(want))
+	}
+	for i := range want {
+		if got[i].Fingerprint != want[i].Fingerprint || got[i].Severity != want[i].Severity {
+			t.Fatalf("finding[%d] mismatch: got %+v, want %+v", i, got[i], want[i])
+		}
+	}
+
+	// Verify deterministic ordering across repeated runs.
+	for run := 0; run < 5; run++ {
+		again := reg.Scan(sc, entries)
+		if len(again) != len(got) {
+			t.Fatalf("run %d length mismatch: %d vs %d", run, len(again), len(got))
+		}
+		for i := range got {
+			if again[i].Fingerprint != got[i].Fingerprint {
+				t.Fatalf("run %d order mismatch at %d", run, i)
+			}
+		}
+	}
+}
+
+func makeBenchEntries() []walker.FileEntry {
+	templates := []struct {
+		rel  string
+		lang model.Language
+		body string
+	}{
+		{"src/app_%d.ts", model.LangJSTS, "export function render(user: string) {\n  el.innerHTML = user;\n  return fetch('/api/items');\n}\n"},
+		{"srv/handler_%d.go", model.LangGo, "package srv\nimport \"net/http\"\nfunc H(w http.ResponseWriter, r *http.Request) {\n  _ = &http.Server{Addr: \":8080\"}\n}\n"},
+		{"ml/infer_%d.py", model.LangPython, "import yaml\ndef load(s):\n    return yaml.load(s, Loader=yaml.SafeLoader)\n"},
+		{"rs/lib_%d.rs", model.LangRust, "pub fn add(a: i32, b: i32) -> i32 { a + b }\n"},
+		{"cpp/util_%d.cpp", model.LangCPP, "int sum(int a, int b) { return a + b; }\n"},
+	}
+	entries := make([]walker.FileEntry, 0, 100)
+	for i := 0; i < 20; i++ {
+		for _, tpl := range templates {
+			rel := strings.ReplaceAll(tpl.rel, "%d", string(rune('a'+i)))
+			body := []byte(strings.Repeat(tpl.body, 4))
+			entries = append(entries, walker.FileEntry{
+				RelPath:  rel,
+				Base:     rel,
+				Language: tpl.lang,
+				Size:     int64(len(body)),
+				Content:  body,
+			})
+		}
+	}
+	return entries
+}
+
+func BenchmarkScanDir(b *testing.B) {
+	reg := DefaultRegistry()
+	cfg := config.Default()
+	entries := makeBenchEntries()
+	sc := NewScanContext("", nil, cfg, entries, false)
+	sc.SnippetMode = true
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = reg.Scan(sc, entries)
+	}
+}
+
+func BenchmarkScanSnippet(b *testing.B) {
+	reg := DefaultRegistry()
+	cfg := config.Default()
+	content := []byte("import cp from 'child_process';\ncp.exec(`ls ${dir}`);\nel.innerHTML = userInput;\nconst ok = sig === expected;\n")
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = reg.ScanSnippet("src/app.ts", content, cfg)
+	}
+}
+

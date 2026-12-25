@@ -3,11 +3,14 @@ package livecheck
 import (
 	"context"
 	"crypto/tls"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/lustresense/secopt/internal/model"
@@ -24,6 +27,8 @@ type Options struct {
 	SkipDNS        bool
 	SkipHealth     bool
 	StrictWAF      bool
+	AllowPrivate   bool         // allow probing loopback/private/link-local/metadata IPs
+	ConfirmTarget  bool         // enable probing sensitive paths (/_/, /.env, /.git/HEAD)
 	DNSServer      string
 	HTTPClient     *http.Client // optional override for httptest
 }
@@ -48,6 +53,38 @@ func LiveRuleMetas() []model.RuleMeta {
 	}
 }
 
+// safeDialControl blocks connections to non-public IP ranges (loopback, RFC1918/ULA
+// private, link-local/cloud metadata, multicast, unspecified) to mitigate SSRF.
+// Pass --allow-private (Options.AllowPrivate = true) for local staging targets.
+func safeDialControl(network, address string, _ syscall.RawConn) error {
+	ap, err := netip.ParseAddrPort(address)
+	if err != nil {
+		return fmt.Errorf("livecheck: blocked dial to unparseable address %q (%s): %w", address, network, err)
+	}
+	if err := checkPublicAddr(ap.Addr()); err != nil {
+		return err
+	}
+	return nil
+}
+
+func checkPublicAddr(addr netip.Addr) error {
+	// Unmap IPv4-mapped IPv6 (e.g. ::ffff:127.0.0.1, ::ffff:169.254.169.254).
+	addr = addr.Unmap()
+	switch {
+	case addr.IsUnspecified():
+		return fmt.Errorf("livecheck: refusing to connect to unspecified address %s (pass --allow-private for local staging)", addr)
+	case addr.IsLoopback():
+		return fmt.Errorf("livecheck: refusing to connect to loopback address %s (pass --allow-private for local staging)", addr)
+	case addr.IsPrivate():
+		return fmt.Errorf("livecheck: refusing to connect to private address %s (pass --allow-private for local staging)", addr)
+	case addr.IsLinkLocalUnicast(), addr.IsLinkLocalMulticast():
+		return fmt.Errorf("livecheck: refusing to connect to link-local/metadata address %s (pass --allow-private for local staging)", addr)
+	case addr.IsMulticast():
+		return fmt.Errorf("livecheck: refusing to connect to multicast address %s (pass --allow-private for local staging)", addr)
+	}
+	return nil
+}
+
 // Run executes HTTP, TLS, and DNS verification probes against opts.TargetURL.
 func Run(ctx context.Context, opts Options) ([]model.Finding, error) {
 	u, err := url.Parse(strings.TrimSpace(opts.TargetURL))
@@ -67,9 +104,17 @@ func Run(ctx context.Context, opts Options) ([]model.Finding, error) {
 
 	client := opts.HTTPClient
 	if client == nil {
+		dialer := &net.Dialer{
+			Timeout:   8 * time.Second,
+			KeepAlive: 30 * time.Second,
+		}
+		if !opts.AllowPrivate {
+			dialer.Control = safeDialControl
+		}
 		client = &http.Client{
 			Timeout: 10 * time.Second,
 			Transport: &http.Transport{
+				DialContext: dialer.DialContext,
 				TLSClientConfig: &tls.Config{
 					MinVersion:         tls.VersionTLS12,
 					InsecureSkipVerify: false,
@@ -150,23 +195,40 @@ func Run(ctx context.Context, opts Options) ([]model.Finding, error) {
 		findings = append(findings, liveFinding(metas["LIVE-HTTP-003"], base+"/", "X-Powered-By: "+xpb))
 	}
 
-	// LIVE-HTTP-004: /_/
-	if resp, _, err := doGet(base+"/_/", nil); err == nil {
-		if resp.StatusCode != http.StatusNotFound && resp.StatusCode != http.StatusForbidden {
-			findings = append(findings, liveFinding(metas["LIVE-HTTP-004"], base+"/_/", resp.Status))
-		}
-	}
-
-	// LIVE-HTTP-005: /.env and /.git/HEAD
-	for _, sensitive := range []string{"/.env", "/.git/HEAD"} {
-		if resp, body, err := doGet(base+sensitive, nil); err == nil {
-			bStr := string(body)
-			if resp.StatusCode == http.StatusOK && (sensitive == "/.env" && strings.Contains(bStr, "=") || sensitive == "/.git/HEAD" && strings.Contains(bStr, "ref:")) {
-				findings = append(findings, liveFinding(metas["LIVE-HTTP-005"], base+sensitive, resp.Status))
-			} else if resp.StatusCode == http.StatusOK {
-				findings = append(findings, liveFinding(metas["LIVE-HTTP-005"], base+sensitive, resp.Status))
+	// Sensitive probing paths (/_/, /.env, /.git/HEAD) require --confirm-target
+	// unless a custom HTTPClient (e.g. httptest) is supplied.
+	probeSensitive := opts.ConfirmTarget || opts.HTTPClient != nil
+	if probeSensitive {
+		// LIVE-HTTP-004: /_/
+		if resp, _, err := doGet(base+"/_/", nil); err == nil {
+			if resp.StatusCode != http.StatusNotFound && resp.StatusCode != http.StatusForbidden {
+				findings = append(findings, liveFinding(metas["LIVE-HTTP-004"], base+"/_/", resp.Status))
 			}
 		}
+
+		// LIVE-HTTP-005: /.env and /.git/HEAD
+		for _, sensitive := range []string{"/.env", "/.git/HEAD"} {
+			if resp, body, err := doGet(base+sensitive, nil); err == nil {
+				bStr := string(body)
+				if resp.StatusCode == http.StatusOK && (sensitive == "/.env" && strings.Contains(bStr, "=") || sensitive == "/.git/HEAD" && strings.Contains(bStr, "ref:")) {
+					findings = append(findings, liveFinding(metas["LIVE-HTTP-005"], base+sensitive, resp.Status))
+				} else if resp.StatusCode == http.StatusOK {
+					findings = append(findings, liveFinding(metas["LIVE-HTTP-005"], base+sensitive, resp.Status))
+				}
+			}
+		}
+	} else {
+		f4 := liveFinding(metas["LIVE-HTTP-004"], base+"/_/", "skipped (pass --confirm-target to probe /_/)")
+		f4.Severity = model.SevInfo
+		f4.Title = "Sensitive path probe skipped: /_/"
+		f4.Message = "Skipped probing /_/ because --confirm-target was not provided."
+		findings = append(findings, f4)
+
+		f5 := liveFinding(metas["LIVE-HTTP-005"], base+"/.env,/.git/HEAD", "skipped (pass --confirm-target to probe /.env and /.git/HEAD)")
+		f5.Severity = model.SevInfo
+		f5.Title = "Sensitive path probe skipped: /.env, /.git/HEAD"
+		f5.Message = "Skipped probing /.env and /.git/HEAD because --confirm-target was not provided."
+		findings = append(findings, f5)
 	}
 
 	// LIVE-HTTP-006: /og-banner.png with LinkedIn Referer
@@ -216,7 +278,7 @@ func Run(ctx context.Context, opts Options) ([]model.Finding, error) {
 		if port == "" {
 			port = "443"
 		}
-		findings = append(findings, probeTLS(net.JoinHostPort(host, port), host, metas)...)
+		findings = append(findings, probeTLS(net.JoinHostPort(host, port), host, opts.AllowPrivate, metas)...)
 	}
 
 	// DNS probes (skip for localhost/IP or --skip-dns).
@@ -227,8 +289,11 @@ func Run(ctx context.Context, opts Options) ([]model.Finding, error) {
 	return model.DeduplicateAndSort(findings), nil
 }
 
-func probeTLS(addr, serverName string, metas map[string]model.RuleMeta) []model.Finding {
+func probeTLS(addr, serverName string, allowPrivate bool, metas map[string]model.RuleMeta) []model.Finding {
 	dialer := &net.Dialer{Timeout: 8 * time.Second}
+	if !allowPrivate {
+		dialer.Control = safeDialControl
+	}
 	conn, err := tls.DialWithDialer(dialer, "tcp", addr, &tls.Config{
 		ServerName:         serverName,
 		MinVersion:         tls.VersionTLS12,

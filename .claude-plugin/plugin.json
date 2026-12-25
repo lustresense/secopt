@@ -1,6 +1,6 @@
 {
   "name": "secopt",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Secopt - Security Optimizer: zero-LLM, polyglot auto-calibrated security optimizer in pure Go. Excavates SAST/crypto/secret/infra flaws deterministically with anti-tamper diff gating.",
   "author": {
     "name": "Lustresense",

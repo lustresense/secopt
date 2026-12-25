@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="secopt favicon">
+  <defs>
+    <linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B8F1FA"/>
+      <stop offset="0.45" stop-color="#45C4E0"/>
+      <stop offset="1" stop-color="#1F5E9E"/>
+    </linearGradient>
+    <path id="shield" fill="url(#bevel)" fill-rule="evenodd" d="M486 578H538C540 612 578 628 648 626V692C648 780 590 838 512 884C434 838 376 780 376 692V626C446 628 484 612 486 578ZM512 626C532 654 570 669 606 668V695C606 756 570 800 512 838C454 800 418 756 418 695V668C454 669 492 654 512 626Z"/>
+  </defs>
+
+  <rect x="1" y="1" width="62" height="62" rx="12" fill="#0A1222" stroke="#27436B" stroke-width="2"/>
+  <use href="#shield" transform="translate(-42.24 -74.0) scale(0.145)"/>
+</svg>

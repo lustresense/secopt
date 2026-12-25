@@ -39,7 +39,7 @@ Always run the compiled Go binary `secopt` (zero Python, zero external runtime, 
    Fix only the remaining non-auto-fixable findings reported by `secopt`. Verify downloaded binaries with `secopt verify-hash <file> --checksums <checksums.txt>`.
 
 5. **Never Suppress Findings:**
-   Never add `nosemgrep`, `eslint-disable`, `trivy:ignore`, `#nosec`, `@ts-nocheck`, or `secopt:ignore`, and never weaken `.security-optimize.json` — the anti-tamper gate fails with **exit code `3`**.
+   Never add `nosemgrep`, `eslint-disable`, `trivy:ignore`, `#nosec`, `@ts-nocheck`, or `secopt:ignore`, and never weaken `.secopt.json` or `.security-optimize.json`; the anti-tamper gate fails with **exit code `3`**.
 
 6. **Close with Deterministic Verification:**
    ```bash

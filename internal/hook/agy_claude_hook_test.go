@@ -4,11 +4,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 )
 
 func TestAGYStrictProtojsonContracts(t *testing.T) {
@@ -39,8 +42,20 @@ func TestAGYStrictProtojsonContracts(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &m); err != nil {
 		t.Fatal(err)
 	}
+	if m["decision"] != "deny" || m["reason"] == nil || len(m) != 2 {
+		t.Fatalf("unexpected AGY default blocking PreToolUse JSON: %s", out.String())
+	}
+	t.Setenv("SECOPT_HOOK_MODE", "ask")
+	out.Reset()
+	if err := Handle(context.Background(), strings.NewReader(bad), &out, Options{Event: "pre", Host: "agy", StatePath: state}); err != nil {
+		t.Fatal(err)
+	}
+	m = map[string]interface{}{}
+	if err := json.Unmarshal(out.Bytes(), &m); err != nil {
+		t.Fatal(err)
+	}
 	if m["decision"] != "ask" || m["reason"] == nil || len(m) != 2 {
-		t.Fatalf("unexpected AGY blocking PreToolUse JSON: %s", out.String())
+		t.Fatalf("expected SECOPT_HOOK_MODE=ask to return ask, got: %s", out.String())
 	}
 
 	// 3. PostToolUse -> strictly {} (no additionalContext!).
@@ -118,5 +133,47 @@ func TestClaudeAndKillSwitch(t *testing.T) {
 	}
 	if strings.TrimSpace(out.String()) != "{}" {
 		t.Fatalf("kill switch must emit {}, got %s", out.String())
+	}
+}
+
+func TestHookConcurrentStateSafety(t *testing.T) {
+	state := filepath.Join(t.TempDir(), "sub", "hook-state.json")
+	const workers = 20
+	var wg sync.WaitGroup
+	errCh := make(chan error, workers)
+	now := time.Now().Unix()
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			key := fmt.Sprintf("sess-%d|file.go|SEC-001|hash-%d", id, id)
+			if err := updateState(state, func(st *dedupState) {
+				st.Entries[key] = now
+			}); err != nil {
+				errCh <- err
+			}
+		}(i)
+	}
+	wg.Wait()
+	close(errCh)
+	for err := range errCh {
+		t.Fatalf("concurrent updateState error: %v", err)
+	}
+	st := loadState(state)
+	if len(st.Entries) != workers {
+		t.Fatalf("lost updates: got %d/%d entries", len(st.Entries), workers)
+	}
+}
+
+func TestHookStateSymlinkRejected(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "real.json")
+	_ = os.WriteFile(target, []byte(`{"entries":{}}`), 0o600)
+	link := filepath.Join(dir, "hook-state.json")
+	if err := os.Symlink(target, link); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	if err := updateState(link, func(st *dedupState) { st.Entries["k"] = time.Now().Unix() }); err == nil {
+		t.Fatalf("expected symlink state path to be rejected")
 	}
 }

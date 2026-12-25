@@ -21,6 +21,13 @@ Before opening a pull request, confirm your change keeps all invariants intact:
 
 Read [`VERSIONING.md`](VERSIONING.md). **Contributors and AI agents MUST NOT increment the major digit `X` in `X.Y.Z`** — only `@lustresense` authorizes major bumps. Minor (`Y`) and patch (`Z`) increments advance by `+1` at a time.
 
+## Locked Brand & Visual Identity (`visual-style/` & `assets/`)
+
+The `secopt` visual identity (`visual-style/README.md`, `visual-style/visual-style.md`, `visual-style/tokens.css`, and `assets/`) is **official and locked**:
+
+- Contributors and AI coding agents **MUST** follow [`visual-style/visual-style.md`](visual-style/visual-style.md) when creating or updating diagrams, banners, or documentation visuals (approved navy/cyan tokens, flat surfaces, shield security checkpoints, `'Chakra Petch'` / `'IBM Plex Sans'` / `'IBM Plex Mono'`, `#0A1222` text on `#45C4E0`, no neon glow filters).
+- Contributors and AI coding agents **MUST NOT** alter the logo, color tokens, typography, or any file inside `visual-style/` (or overwrite locked brand assets in `assets/`) without explicit authorization from `@lustresense`.
+
 ## Adding or Updating a Rule
 
 1. Implement the rule in the matching pack under `internal/rules/` or `internal/infra/` using Go RE2 (`regexp.MustCompile`) or native `go/ast` (for Go rules).

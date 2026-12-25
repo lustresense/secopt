@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="secopt — Security Optimizer by Lustresense">
+  <defs>
+    <linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B8F1FA"/>
+      <stop offset="0.45" stop-color="#45C4E0"/>
+      <stop offset="1" stop-color="#1F5E9E"/>
+    </linearGradient>
+    <linearGradient id="tube" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2496C4"/>
+      <stop offset="0.3" stop-color="#B8F1FA"/>
+      <stop offset="0.55" stop-color="#45C4E0"/>
+      <stop offset="1" stop-color="#1F5E9E"/>
+    </linearGradient>
+    <pattern id="diag45" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#7FDDF0" stroke-opacity="0.025" stroke-width="1"/>
+    </pattern>
+    <path id="shield" fill="url(#bevel)" fill-rule="evenodd" d="M486 578H538C540 612 578 628 648 626V692C648 780 590 838 512 884C434 838 376 780 376 692V626C446 628 484 612 486 578ZM512 626C532 654 570 669 606 668V695C606 756 570 800 512 838C454 800 418 756 418 695V668C454 669 492 654 512 626Z"/>
+    <g id="mark">
+      <rect x="486" y="170" width="52" height="410" fill="url(#tube)"/>
+      <path fill="url(#bevel)" d="M538 210H566V192H632V226H608V246H584V264H608V284H632V318H566V298H538Z"/>
+      <g fill="url(#tube)">
+        <rect x="476" y="140" width="72" height="35" rx="12"/>
+        <rect x="476" y="337" width="72" height="33" rx="10"/>
+        <rect x="476" y="548" width="72" height="33" rx="10"/>
+      </g>
+      <use href="#shield"/>
+    </g>
+  </defs>
+
+  <!-- Outer Navy 950 canvas with subtle 45-deg diagonal texture -->
+  <rect x="0" y="0" width="1280" height="360" fill="#0A1222"/>
+  <rect x="0" y="0" width="1280" height="360" fill="url(#diag45)"/>
+
+  <!-- Inner Navy 900 panel -->
+  <rect x="32" y="28" width="1216" height="304" rx="24" fill="#0E1A30" stroke="#27436B" stroke-width="2"/>
+
+  <!-- Official key-shield mark on left with generous >= X clear space -->
+  <!-- Scale 0.27: mark height = 200.9px (top ~79.5, bottom ~280.5), width = 73.4px, center at x=156, y=180 -->
+  <use href="#mark" transform="translate(17.76 41.76) scale(0.27)"/>
+
+  <!-- Vertical divider line -->
+  <line x1="256" y1="84" x2="256" y2="276" stroke="#27436B" stroke-width="1"/>
+
+  <!-- Brand title & calm, precise tagline -->
+  <text x="304" y="142" fill="#EAF6FB" font-family="'Chakra Petch', 'IBM Plex Sans', sans-serif" font-size="72" font-weight="700" letter-spacing="1">secopt</text>
+  <text x="304" y="182" fill="#9BB0CC" font-family="'IBM Plex Sans', sans-serif" font-size="22" font-weight="400">Offline Pure-Go Security Gate for AI Coding CLIs &amp; Git Hooks</text>
+
+  <!-- Clean flat pills & one primary chamfered badge (Navy 950 text on Cyan 400 — NEVER white) -->
+  <g transform="translate(304 216)">
+    <!-- Primary chamfered badge -->
+    <polygon points="10,0 166,0 166,28 156,38 0,38 0,10" fill="#45C4E0"/>
+    <text x="83" y="24" fill="#0A1222" font-family="'Chakra Petch', sans-serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0.6">BY LUSTRESENSE</text>
+
+    <!-- Flat secondary pill 1 -->
+    <rect x="182" y="0" width="128" height="38" rx="8" fill="#12203A" stroke="#4A6A96" stroke-width="1.5"/>
+    <text x="246" y="24" fill="#EAF6FB" font-family="'IBM Plex Mono', monospace" font-size="13" text-anchor="middle">100% Offline</text>
+
+    <!-- Flat secondary pill 2 -->
+    <rect x="326" y="0" width="144" height="38" rx="8" fill="#12203A" stroke="#4A6A96" stroke-width="1.5"/>
+    <text x="398" y="24" fill="#EAF6FB" font-family="'IBM Plex Mono', monospace" font-size="13" text-anchor="middle">Zero Dep Go</text>
+
+    <!-- Flat secondary pill 3 -->
+    <rect x="486" y="0" width="170" height="38" rx="8" fill="#12203A" stroke="#4A6A96" stroke-width="1.5"/>
+    <text x="571" y="24" fill="#7FDDF0" font-family="'IBM Plex Mono', monospace" font-size="13" text-anchor="middle">SAST · Secrets</text>
+  </g>
+</svg>

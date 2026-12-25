@@ -33,6 +33,10 @@ func pythonRules() []Rule {
 					if IsCommentLine(line, file.Language) {
 						continue
 					}
+					trimmed := strings.TrimSpace(line)
+					if strings.HasPrefix(trimmed, "def ") || strings.HasPrefix(trimmed, "async def ") {
+						continue
+					}
 					if rePySSTI.MatchString(line) {
 						out = append(out, makeFinding(pyMeta("PY-001"), file, i+1, line, ""))
 					}

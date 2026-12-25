@@ -7,7 +7,7 @@ body:
     id: version
     attributes:
       label: secopt version
-      placeholder: "secopt 0.0.1 (go1.24.3, linux/amd64)"
+      placeholder: "secopt 0.1.0 (go1.24.13, linux/amd64)"
     validations:
       required: true
   - type: textarea

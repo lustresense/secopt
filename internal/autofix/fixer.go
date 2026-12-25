@@ -6,15 +6,17 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/lustresense/secopt/internal/walker"
 )
 
 // Options controls deterministic safe autofix execution.
 type Options struct {
-	Root   string
-	Apply  bool // false = dry-run default
-	Only   map[string]bool
+	Root        string
+	Apply       bool // false = dry-run default
+	AllowDelete bool // false = move sourcemaps to .secopt-backup/<ts>/
+	Only        map[string]bool
 }
 
 // Change describes one planned or applied atomic change.
@@ -58,6 +60,7 @@ var (
 	}
 	reAdminHintInline = regexp.MustCompile(`(?i)\s*\(\s*default\s*:\s*admin\s*\)|\s*placeholder\s*=\s*["']admin["']`)
 	reViteBlock       = regexp.MustCompile(`(vite\s*:\s*\{)`)
+	reViteDynamic     = regexp.MustCompile(`vite\s*:\s*(\(|async\s*\(|function\b)`)
 )
 
 // Run discovers safe deterministic fixes under opts.Root, previews unified diffs, and writes atomically only if opts.Apply is true.
@@ -74,6 +77,7 @@ func Run(opts Options, entries []walker.FileEntry) ([]Change, error) {
 	}
 
 	var changes []Change
+	backupTS := time.Now().UTC().Format("20060102T150405Z")
 
 	// 1. FIX-ROBOTS (JS-012)
 	if want("FIX-ROBOTS", "JS-012") {
@@ -100,7 +104,7 @@ func Run(opts Options, entries []walker.FileEntry) ([]Change, error) {
 	if want("FIX-ESBUILD-DROP", "JS-010") {
 		for _, e := range entries {
 			base := strings.ToLower(e.Base)
-			if (strings.HasPrefix(base, "astro.config.") || strings.HasPrefix(base, "vite.config.")) && !e.IsBinary && !e.IsTooLarge {
+			if (strings.HasPrefix(base, "astro.config.") || strings.HasPrefix(base, "vite.config.")) && !strings.HasSuffix(base, ".bak") && !e.IsBinary && !e.IsTooLarge {
 				if ch, ok := fixEsbuildDrop(absRoot, e, opts.Apply); ok {
 					changes = append(changes, ch)
 				}
@@ -111,10 +115,40 @@ func Run(opts Options, entries []walker.FileEntry) ([]Change, error) {
 	// 4. FIX-SOURCEMAP-CLEAN (JS-011)
 	if want("FIX-SOURCEMAP-CLEAN", "JS-011") {
 		for _, e := range entries {
+			if strings.Contains(filepath.ToSlash(e.RelPath), ".secopt-backup/") {
+				continue
+			}
 			if e.IsBuildOut && (strings.HasSuffix(strings.ToLower(e.RelPath), ".js.map") || strings.HasSuffix(strings.ToLower(e.RelPath), ".css.map")) {
 				target, err := walker.SafeJoin(absRoot, e.RelPath)
 				if err != nil {
 					return nil, err
+				}
+				if !opts.AllowDelete {
+					relSlash := filepath.ToSlash(e.RelPath)
+					backupRel := filepath.Join(".secopt-backup", backupTS, filepath.FromSlash(relSlash))
+					backupPath, err := walker.SafeJoin(absRoot, backupRel)
+					if err != nil {
+						return nil, err
+					}
+					ch := Change{
+						FixID:  "FIX-SOURCEMAP-CLEAN",
+						RuleID: "JS-011",
+						File:   e.RelPath,
+						Action: "backup-move",
+						Diff:   fmt.Sprintf("--- a/%s\n+++ b/.secopt-backup/%s/%s\n@@ -1 +1 @@\n-[source map file]\n+[moved to backup]\n", relSlash, backupTS, relSlash),
+						Note:   fmt.Sprintf("moved to .secopt-backup/%s/%s (pass --allow-delete to remove permanently)", backupTS, relSlash),
+					}
+					if opts.Apply {
+						if err := os.MkdirAll(filepath.Dir(backupPath), 0o755); err != nil {
+							return nil, err
+						}
+						if err := moveFileWithFallback(target, backupPath); err != nil {
+							return nil, err
+						}
+						ch.Applied = true
+					}
+					changes = append(changes, ch)
+					continue
 				}
 				ch := Change{
 					FixID:  "FIX-SOURCEMAP-CLEAN",
@@ -263,6 +297,9 @@ func fixEsbuildDrop(absRoot string, e walker.FileEntry, apply bool) (Change, boo
 	}
 	base := strings.ToLower(e.Base)
 	var updated string
+	if strings.HasPrefix(base, "astro.config.") && isComplexViteConfig(orig) {
+		return Change{FixID: "FIX-ESBUILD-DROP", RuleID: "JS-010", File: e.RelPath, Action: "skip", Note: "complex vite config; add esbuild: { drop: ['console', 'debugger'] } manually"}, true
+	}
 	if strings.HasPrefix(base, "astro.config.") && reViteBlock.MatchString(orig) {
 		updated = reViteBlock.ReplaceAllString(orig, "${1}\n    esbuild: { drop: [\"console\", \"debugger\"] },")
 	} else if strings.HasPrefix(base, "vite.config.") && strings.Contains(orig, "defineConfig({") {
@@ -284,6 +321,10 @@ func fixEsbuildDrop(absRoot string, e walker.FileEntry, apply bool) (Change, boo
 		Diff:   simpleUnifiedDiff(e.RelPath, orig, updated),
 	}
 	if apply {
+		if err := writeBackupFile(target, []byte(orig)); err != nil {
+			ch.Note = err.Error()
+			return ch, true
+		}
 		if err := atomicWriteFile(target, []byte(updated), 0o644); err != nil {
 			ch.Note = err.Error()
 			return ch, true
@@ -291,6 +332,36 @@ func fixEsbuildDrop(absRoot string, e walker.FileEntry, apply bool) (Change, boo
 		ch.Applied = true
 	}
 	return ch, true
+}
+
+func isComplexViteConfig(orig string) bool {
+	if reViteDynamic.MatchString(orig) {
+		return true
+	}
+	loc := reViteBlock.FindStringIndex(orig)
+	if loc == nil {
+		return false
+	}
+	block := orig[loc[0]:]
+	return strings.Contains(block, "//") || strings.Contains(block, "/*") || strings.Contains(block, "...")
+}
+
+func moveFileWithFallback(src, dst string) error {
+	if err := os.Rename(src, dst); err == nil {
+		return nil
+	}
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	if err := atomicWriteFile(dst, data, 0o644); err != nil {
+		return err
+	}
+	return os.Remove(src)
+}
+
+func writeBackupFile(target string, orig []byte) error {
+	return atomicWriteFile(target+".bak", orig, 0o644)
 }
 
 func fixAdminHint(absRoot string, e walker.FileEntry, apply bool) (Change, bool) {

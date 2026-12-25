@@ -1,137 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="1120" height="380" role="img" aria-label="secopt anti-tamper git gate">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 520" width="1240" height="520" role="img" aria-label="secopt v0.1.0 anti-tamper git gate">
   <defs>
-    <linearGradient id="p3_bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#07101F"/>
-      <stop offset="55%" stop-color="#0A1629"/>
-      <stop offset="100%" stop-color="#0D1E36"/>
-    </linearGradient>
-    <linearGradient id="p3_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#CFFAFE"/>
-      <stop offset="30%" stop-color="#22D3EE"/>
-      <stop offset="100%" stop-color="#0E7490"/>
-    </linearGradient>
-    <linearGradient id="p3_card" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#11223D"/>
-      <stop offset="100%" stop-color="#0B172B"/>
-    </linearGradient>
-    <linearGradient id="p3_card_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#10324C"/>
-      <stop offset="100%" stop-color="#0A1F34"/>
-    </linearGradient>
-    <linearGradient id="p3_card_pass" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0D312E"/>
-      <stop offset="100%" stop-color="#081E20"/>
-    </linearGradient>
-    <linearGradient id="p3_card_warn" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2E2311"/>
-      <stop offset="100%" stop-color="#1A140B"/>
-    </linearGradient>
-    <linearGradient id="p3_card_err" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#381324"/>
-      <stop offset="100%" stop-color="#1E0B15"/>
-    </linearGradient>
-    <pattern id="p3_hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-      <line x1="0" y1="0" x2="0" y2="12" stroke="#38BDF8" stroke-width="0.6" opacity="0.065"/>
-    </pattern>
-    <pattern id="p3_dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="1" cy="1" r="0.85" fill="#67E8F9" opacity="0.10"/>
-    </pattern>
-    <marker id="p3_arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22D3EE"/>
-    </marker>
-    <marker id="p3_arr_pass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34D399"/>
-    </marker>
-    <marker id="p3_arr_warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FBBF24"/>
-    </marker>
-    <marker id="p3_arr_err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FB7185"/>
-    </marker>
-    <marker id="p3_arr_muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    <marker id="gate_arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#647D9E"/>
     </marker>
   </defs>
 
-  <rect width="1120" height="380" rx="16" fill="url(#p3_bg)"/>
-  <rect width="1120" height="380" rx="16" fill="url(#p3_hatch)"/>
-  <rect width="1120" height="380" rx="16" fill="url(#p3_dots)"/>
-  <g>
-    <ellipse cx="560" cy="190" rx="291" ry="136" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.055"/>
-    <ellipse cx="560" cy="190" rx="358" ry="167" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.048"/>
-    <ellipse cx="560" cy="190" rx="425" ry="197" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.041"/>
-    <ellipse cx="560" cy="190" rx="492" ry="228" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.034"/>
-    <ellipse cx="560" cy="190" rx="560" ry="258" fill="none" stroke="#38BDF8" stroke-width="0.7" stroke-dasharray="6 5" opacity="0.027"/>
+  <!-- Solid matte canvas background -->
+  <rect width="1240" height="520" fill="#0B1220"/>
+
+  <!-- Outer container panel -->
+  <rect x="24" y="24" width="1192" height="472" rx="20" fill="#0F1829" stroke="#22324D" stroke-width="1"/>
+
+  <!-- Header -->
+  <g transform="translate(52, 42)">
+    <rect width="38" height="42" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+    <g transform="translate(10, 4) scale(0.042)">
+      <g transform="translate(-354, -120)">
+        <g fill="#45C4E0">
+          <rect x="486" y="170" width="52" height="410"/>
+          <path d="M538 210H566V192H632V226H608V246H584V264H608V284H632V318H566V298H538Z"/>
+          <rect x="476" y="140" width="72" height="35" rx="12"/>
+          <rect x="476" y="337" width="72" height="33" rx="10"/>
+          <rect x="476" y="548" width="72" height="33" rx="10"/>
+          <path fill-rule="evenodd" d="M486 578H538C540 612 578 628 648 626V692C648 780 590 838 512 884C434 838 376 780 376 692V626C446 628 484 612 486 578ZM512 626C532 654 570 669 606 668V695C606 756 570 800 512 838C454 800 418 756 418 695V668C454 669 492 654 512 626Z"/>
+        </g>
+        <rect x="497" y="178" width="10" height="368" fill="#E6F0F7"/>
+      </g>
+    </g>
   </g>
-  <rect x="1" y="1" width="1118" height="378" rx="15" fill="none" stroke="#1E3A5F" stroke-width="1.3"/>
-  <rect x="9" y="9" width="1102" height="362" rx="10" fill="none" stroke="#22D3EE" stroke-width="0.6" stroke-dasharray="3 6" opacity="0.25"/>
+  <text x="106" y="61" font-family="'Funnel Sans', system-ui, sans-serif" font-size="21" font-weight="700" fill="#E6F0F7">Anti-Tamper Git Gate (v0.1.0)</text>
+  <text x="106" y="81" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">secopt gate [path]  [--staged | --base REF]  [--fail-on SEV]  [--provenance-out FILE]</text>
+  <line x1="52" y1="100" x2="1188" y2="100" stroke="#22324D" stroke-width="1"/>
 
-  <!-- Top Header -->
-  <g transform="translate(28, 22)">
-    <rect width="30" height="30" rx="7" fill="#0D1E36" stroke="#22D3EE" stroke-width="1" stroke-opacity="0.55"/>
-    <path d="M10.2 13 V10.2 A4.8 4.8 0 0 1 19.8 10.2 V13" fill="none" stroke="url(#p3_cyan)" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M7.8 13 H22.2 V19 C22.2 22.8 19 25.4 15 26 C11 25.4 7.8 22.8 7.8 19 Z" fill="url(#p3_cyan)"/>
-    <circle cx="15" cy="16.4" r="1.8" fill="#07101F"/>
-    <rect x="14.2" y="17.7" width="1.6" height="2.4" fill="#07101F"/>
-    <path d="M12.3 19.9 H17.7 V21.6 C17.7 22.8 16.5 23.7 15 24.2 C13.5 23.7 12.3 22.8 12.3 21.6 Z" fill="#07101F"/>
-  </g>
-  <text x="72" y="38" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700" fill="#F8FAFC">Anti-Tamper Git Gate</text>
-  <text x="72" y="55" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">secopt gate [path]  [--staged | --base REF]  [--provenance-out FILE]</text>
-  <line x1="28" y1="70" x2="1092" y2="70" stroke="#1E3A5F" stroke-width="1.1"/>
+  <!-- Stage Headers -->
+  <text x="54" y="128" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">01 · DIFF</text>
+  <text x="304" y="128" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">02 · VERIFY (internal/gate)</text>
+  <text x="716" y="128" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">03 · VERDICT &amp; PROVENANCE</text>
 
-  <text x="32" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">01 · DIFF</text>
-  <text x="272" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">02 · VERIFY</text>
-  <text x="640" y="96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">03 · VERDICT</text>
+  <!-- 01: git diff -->
+  <rect x="54" y="228" width="198" height="126" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="153" y="270" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="17" font-weight="400" fill="#E6F0F7">git diff</text>
+  <text x="153" y="296" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#93A8C4">Direct arg slice</text>
+  <text x="153" y="321" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#E6F0F7">Zero shell exec</text>
 
-  <!-- 01: Git Diff -->
-  <rect x="32" y="156" width="192" height="108" rx="10" fill="url(#p3_card_cyan)" stroke="#22D3EE" stroke-width="1.4"/>
-  <text x="128" y="194" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15.5" font-weight="700" fill="#F0FDFA">git diff</text>
-  <text x="128" y="218" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#BAE6FD">Direct arg slice</text>
-  <text x="128" y="240" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#22D3EE">Zero shell exec</text>
+  <!-- 02: 4 Verification Checkpoints -->
+  <!-- Risk Classification -->
+  <rect x="304" y="148" width="358" height="64" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
+  <text x="326" y="175" font-family="'Funnel Sans', system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#E6F0F7">Risk Classification</text>
+  <text x="326" y="198" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="400" fill="#93A8C4">LOW · HIGH · UNKNOWN</text>
 
-  <!-- 02: 3 Checks -->
-  <rect x="272" y="114" width="316" height="68" rx="9" fill="url(#p3_card)" stroke="#22D3EE" stroke-width="1.2"/>
-  <text x="294" y="143" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" font-weight="700" fill="#F8FAFC">Risk Classification</text>
-  <text x="294" y="165" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#22D3EE">LOW · HIGH · UNKNOWN</text>
+  <!-- GATE-TMP-005 Semantic JSON (SHIELD checkpoint) -->
+  <path d="M304 226 H662 V276 C662 292 614 300 483 304 C352 300 304 292 304 276 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="326" y="253" font-family="'Funnel Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="#E6F0F7">GATE-TMP-005 · Semantic JSON</text>
+  <text x="326" y="274" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" font-weight="400" fill="#45C4E0">Blocks nosemgrep, #nosec, ignore</text>
+  <text x="326" y="290" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11" font-weight="400" fill="#93A8C4">Checks parsed AST/JSON config deltas</text>
 
-  <rect x="272" y="196" width="316" height="72" rx="9" fill="url(#p3_card_err)" stroke="#FB7185" stroke-width="1.3"/>
-  <text x="294" y="226" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" font-weight="700" fill="#FFE4E6">Tamper Detector</text>
-  <text x="294" y="249" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FDA4AF">Blocks added nosemgrep, #nosec, ignore</text>
+  <!-- Agent Docs Scan (SHIELD checkpoint) -->
+  <path d="M304 316 H662 V362 C662 377 614 384 483 388 C352 384 304 377 304 362 Z" fill="#142038" stroke="#45C4E0" stroke-width="2"/>
+  <text x="326" y="344" font-family="'Funnel Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="#E6F0F7">Agent Docs Scan</text>
+  <text x="326" y="366" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#93A8C4">AGENTS.md / SKILL.md tampering</text>
 
-  <rect x="272" y="282" width="316" height="68" rx="9" fill="url(#p3_card_warn)" stroke="#FBBF24" stroke-width="1.2"/>
-  <text x="294" y="311" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" font-weight="700" fill="#FEF3C7">Changed-File Scan</text>
-  <text x="294" y="333" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FDE68A">Active rules against --fail-on</text>
+  <!-- GATE-TMP-003 Split (warning node) -->
+  <rect x="304" y="400" width="358" height="64" rx="8" fill="#142038" stroke="#EAB668" stroke-width="1.5"/>
+  <text x="326" y="427" font-family="'Funnel Sans', system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#EAB668">GATE-TMP-003 Split · Warning</text>
+  <text x="326" y="449" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">Blocking security lint vs advisory medium</text>
 
-  <!-- 03: Exit Outcomes + Provenance -->
-  <rect x="640" y="114" width="212" height="54" rx="8" fill="url(#p3_card_pass)" stroke="#34D399" stroke-width="1.3"/>
-  <text x="660" y="146" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#6EE7B7">EXIT 0 · PASS</text>
+  <!-- 03: Outcomes + Provenance -->
+  <!-- PASS: solid #45C4E0 with #0B1220 text -->
+  <rect x="716" y="148" width="230" height="64" rx="8" fill="#45C4E0"/>
+  <text x="738" y="177" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13.5" font-weight="400" fill="#0B1220">EXIT 0 · PASS</text>
+  <text x="738" y="198" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11.5" font-weight="500" fill="#0B1220">Clean or advisory only</text>
 
-  <rect x="640" y="180" width="212" height="54" rx="8" fill="url(#p3_card_err)" stroke="#FB7185" stroke-width="1.4"/>
-  <text x="660" y="212" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#FDA4AF">EXIT 3 · TAMPERED</text>
+  <rect x="716" y="228" width="230" height="70" rx="8" fill="#142038" stroke="#E87A83" stroke-width="1.5"/>
+  <text x="738" y="259" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13.5" font-weight="400" fill="#E87A83">EXIT 3 · TAMPERED</text>
+  <text x="738" y="281" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#E6F0F7">Never muted by baseline.v1</text>
 
-  <rect x="640" y="246" width="212" height="54" rx="8" fill="url(#p3_card_warn)" stroke="#FBBF24" stroke-width="1.3"/>
-  <text x="660" y="278" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#FDE68A">EXIT 1 · FINDINGS</text>
+  <rect x="716" y="316" width="230" height="68" rx="8" fill="#142038" stroke="#EAB668" stroke-width="1.5"/>
+  <text x="738" y="346" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13.5" font-weight="400" fill="#EAB668">EXIT 1 · FINDINGS</text>
+  <text x="738" y="368" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#E6F0F7">Blocking lint / --fail-on hit</text>
 
-  <rect x="640" y="312" width="212" height="44" rx="8" fill="url(#p3_card)" stroke="#64748B" stroke-width="1.2"/>
-  <text x="660" y="339" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#CBD5E1">EXIT 2 · ERROR</text>
+  <rect x="716" y="400" width="230" height="64" rx="8" fill="#142038" stroke="#E87A83" stroke-width="1.5"/>
+  <text x="738" y="437" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13.5" font-weight="400" fill="#E87A83">EXIT 2 · BLOCKED</text>
 
-  <rect x="892" y="156" width="196" height="108" rx="10" fill="url(#p3_card_cyan)" stroke="#22D3EE" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <text x="990" y="194" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" font-weight="700" fill="#F0FDFA">Provenance JSON</text>
-  <text x="990" y="218" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#BAE6FD">Commit SHA &amp; verdict</text>
-  <text x="990" y="240" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#22D3EE">atomic write</text>
+  <!-- Provenance JSON -->
+  <rect x="992" y="228" width="196" height="126" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="1090" y="270" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#E6F0F7">Provenance JSON</text>
+  <text x="1090" y="296" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="12" font-weight="400" fill="#93A8C4">Commit SHA &amp; verdict</text>
+  <text x="1090" y="321" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#E6F0F7">atomic write</text>
 
-  <!-- Connectors -->
-  <g fill="none" stroke-width="1.8">
-    <path d="M224 210 H248 V148 H268" stroke="#22D3EE" marker-end="url(#p3_arr)"/>
-    <path d="M224 210 H248 V232 H268" stroke="#FB7185" marker-end="url(#p3_arr_err)"/>
-    <path d="M224 210 H248 V316 H268" stroke="#FBBF24" marker-end="url(#p3_arr_warn)"/>
+  <!-- Calm orthogonal connectors -->
+  <g fill="none" stroke="#647D9E" stroke-width="1.5">
+    <path d="M252 291 H278 V180 H302" marker-end="url(#gate_arr)"/>
+    <path d="M252 291 H278 V262 H302" marker-end="url(#gate_arr)"/>
+    <path d="M252 291 H278 V350 H302" marker-end="url(#gate_arr)"/>
+    <path d="M252 291 H278 V432 H302" marker-end="url(#gate_arr)"/>
 
-    <path d="M588 148 H636" stroke="#34D399" marker-end="url(#p3_arr_pass)"/>
-    <path d="M588 232 H614 V207 H636" stroke="#FB7185" marker-end="url(#p3_arr_err)"/>
-    <path d="M588 316 H614 V273 H636" stroke="#FBBF24" marker-end="url(#p3_arr_warn)"/>
+    <path d="M662 180 H714" marker-end="url(#gate_arr)"/>
+    <path d="M662 262 H714" marker-end="url(#gate_arr)"/>
+    <path d="M662 350 H689 V268 H714" marker-end="url(#gate_arr)"/>
+    <path d="M662 432 H689 V350 H714" marker-end="url(#gate_arr)"/>
 
-    <path d="M852 141 H872 V210 H888" stroke="#22D3EE" stroke-dasharray="5 4" marker-end="url(#p3_arr)"/>
-    <path d="M852 207 H888" stroke="#22D3EE" stroke-dasharray="5 4"/>
-    <path d="M852 273 H872 V210" stroke="#22D3EE" stroke-dasharray="5 4"/>
+    <path d="M946 180 H970 V291 H990" stroke-dasharray="5 4" marker-end="url(#gate_arr)"/>
+    <path d="M946 263 H970 V291" stroke-dasharray="5 4"/>
+    <path d="M946 350 H970 V291" stroke-dasharray="5 4"/>
   </g>
 </svg>

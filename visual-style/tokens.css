@@ -1,0 +1,44 @@
+:root {
+  /* Palette — Calm Matte Navy + Restrained Cyan Accent */
+  --navy-950: #0B1220;
+  --navy-900: #0F1829;
+  --surface: #142038;
+  --line: #22324D;
+  --line-strong: #3B5275;
+  --connector: #647D9E;
+  --cyan-200: #B8F1FA;
+  --cyan-300: #7FDDF0;
+  --cyan-400: #45C4E0;
+  --blue-700: #1F5E9E;
+  --text: #E6F0F7;
+  --muted: #93A8C4;
+
+  /* Status (muted, never neon) */
+  --success: #3ED6A0;
+  --warning: #EAB668;
+  --danger: #E87A83;
+
+  /* Typography — Funnel Sans (never Funnel Display) + Hanken Grotesk + IBM Plex Mono */
+  --font-head: 'Funnel Sans', sans-serif;
+  --font-body: 'Hanken Grotesk', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --chamfer: 10px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  /* Elevation & Surface (flat calm UI, no neon glow) */
+  --shadow-none: none;
+  --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --grad-brand: linear-gradient(135deg, #B8F1FA, #45C4E0 45%, #1F5E9E);
+}

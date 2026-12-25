@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -74,7 +75,8 @@ var (
 
 // Handle reads hook JSON payload from r, executes deterministic checks, and writes strict JSON to w.
 func Handle(ctx context.Context, r io.Reader, w io.Writer, opts Options) error {
-	if os.Getenv("SECURITY_OPTIMIZE_DISABLE") == "1" {
+	if os.Getenv("SECOPT_DISABLE") == "1" || os.Getenv("SECURITY_OPTIMIZE_DISABLE") == "1" {
+		_, _ = fmt.Fprint(os.Stderr, "[secopt] WARNING: hooks disabled via environment variable\n")
 		_, err := w.Write([]byte("{}\n"))
 		return err
 	}
@@ -159,6 +161,8 @@ func handleAGY(ctx context.Context, raw []byte, w io.Writer, event string, block
 			decision := "ask"
 			if os.Getenv("SECOPT_HOOK_BLOCK") == "1" {
 				decision = "deny"
+			} else if blocking.Severity == model.SevCritical && blocking.Confidence == model.ConfHigh && strings.ToLower(strings.TrimSpace(os.Getenv("SECOPT_HOOK_MODE"))) != "ask" {
+				decision = "deny"
 			}
 			return writeJSON(w, agyDecisionOut{
 				Decision: decision,
@@ -174,11 +178,12 @@ func handleAGY(ctx context.Context, raw []byte, w io.Writer, event string, block
 			if abs, ok := resolveWithinCwd(cwd, fp); ok {
 				if data, err := os.ReadFile(abs); err == nil && len(data) <= 1024*1024 {
 					findings := rules.DefaultRegistry().ScanSnippet(relPath(cwd, abs), data, config.Default())
-					st := loadState(statePath)
-					for _, f := range findings {
-						st.Entries[dedupKey(p.ConversationID, f.File, f.RuleID, sha16(data))] = time.Now().Unix()
-					}
-					saveState(statePath, st)
+					hash := sha16(data)
+					_ = updateState(statePath, func(st *dedupState) {
+						for _, f := range findings {
+							st.Entries[dedupKey(p.ConversationID, f.File, f.RuleID, hash)] = time.Now().Unix()
+						}
+					})
 				}
 			}
 		}
@@ -191,11 +196,15 @@ func handleAGY(ctx context.Context, raw []byte, w io.Writer, event string, block
 		}
 		diffHash, blockers := runStopGate(ctx, cwd)
 		if len(blockers) > 0 {
-			st := loadState(statePath)
 			key := dedupKey(p.ConversationID, "STOP", "GATE", diffHash)
-			if _, seen := st.Entries[key]; !seen {
-				st.Entries[key] = time.Now().Unix()
-				saveState(statePath, st)
+			var isNew bool
+			_ = updateState(statePath, func(st *dedupState) {
+				if _, seen := st.Entries[key]; !seen {
+					st.Entries[key] = time.Now().Unix()
+					isNew = true
+				}
+			})
+			if isNew {
 				return writeJSON(w, agyDecisionOut{
 					Decision: "continue",
 					Reason:   formatStopSummary(blockers),
@@ -234,18 +243,18 @@ func handleClaudeOrPortable(ctx context.Context, raw []byte, w io.Writer, event 
 			_, err := w.Write([]byte("{}\n"))
 			return err
 		}
-		st := loadState(statePath)
 		contentHash := sha16([]byte(extractText(p.ToolInput)))
 		fresh := make([]model.Finding, 0, len(findings))
-		for _, f := range findings {
-			k := dedupKey(p.SessionID, f.File, f.RuleID, contentHash)
-			if _, seen := st.Entries[k]; seen {
-				continue
+		_ = updateState(statePath, func(st *dedupState) {
+			for _, f := range findings {
+				k := dedupKey(p.SessionID, f.File, f.RuleID, contentHash)
+				if _, seen := st.Entries[k]; seen {
+					continue
+				}
+				st.Entries[k] = time.Now().Unix()
+				fresh = append(fresh, f)
 			}
-			st.Entries[k] = time.Now().Unix()
-			fresh = append(fresh, f)
-		}
-		saveState(statePath, st)
+		})
 		if len(fresh) == 0 {
 			_, err := w.Write([]byte("{}\n"))
 			return err
@@ -263,11 +272,15 @@ func handleClaudeOrPortable(ctx context.Context, raw []byte, w io.Writer, event 
 	case "stop":
 		diffHash, blockers := runStopGate(ctx, cwd)
 		if len(blockers) > 0 {
-			st := loadState(statePath)
 			key := dedupKey(p.SessionID, "STOP", "GATE", diffHash)
-			if _, seen := st.Entries[key]; !seen {
-				st.Entries[key] = time.Now().Unix()
-				saveState(statePath, st)
+			var isNew bool
+			_ = updateState(statePath, func(st *dedupState) {
+				if _, seen := st.Entries[key]; !seen {
+					st.Entries[key] = time.Now().Unix()
+					isNew = true
+				}
+			})
+			if isNew {
 				return writeJSON(w, claudeBlockOut{
 					Decision: "block",
 					Reason:   formatStopSummary(blockers),
@@ -493,13 +506,93 @@ func dedupKey(session, file, ruleID, hash string) string {
 	return session + "|" + file + "|" + ruleID + "|" + hash
 }
 
+const (
+	stateLockStaleTTL = 10 * time.Second
+	stateLockRetry    = 5 * time.Millisecond
+	stateLockTimeout  = 15 * time.Second
+)
+
 func defaultStatePath() string {
-	dir := os.TempDir()
-	return filepath.Join(dir, "secopt-hook-state.json")
+	if cacheDir, err := os.UserCacheDir(); err == nil && cacheDir != "" {
+		return filepath.Join(cacheDir, "secopt", "hook-state.json")
+	}
+	return filepath.Join(os.TempDir(), fmt.Sprintf("secopt-%d", os.Getuid()), "hook-state.json")
+}
+
+func verifyNotSymlink(path string) error {
+	fi, err := os.Lstat(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+	if fi.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("refusing symlink path: %s", path)
+	}
+	return nil
+}
+
+func ensureStateDir(statePath string) error {
+	dir := filepath.Dir(statePath)
+	if err := verifyNotSymlink(dir); err != nil {
+		return err
+	}
+	return os.MkdirAll(dir, 0o700)
+}
+
+func withStateLock(statePath string, fn func() error) error {
+	if err := ensureStateDir(statePath); err != nil {
+		return err
+	}
+	if err := verifyNotSymlink(statePath); err != nil {
+		return err
+	}
+	lockPath := statePath + ".lock"
+	if err := verifyNotSymlink(lockPath); err != nil {
+		return err
+	}
+	deadline := time.Now().Add(stateLockTimeout)
+	for {
+		f, err := os.OpenFile(lockPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err == nil {
+			_, _ = fmt.Fprintf(f, "%d\n", os.Getpid())
+			_ = f.Close()
+			defer func() { _ = os.Remove(lockPath) }()
+			return fn()
+		}
+		if !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		if fi, statErr := os.Lstat(lockPath); statErr == nil {
+			if fi.Mode()&os.ModeSymlink != 0 {
+				return fmt.Errorf("refusing symlink lock path: %s", lockPath)
+			}
+			if time.Since(fi.ModTime()) > stateLockStaleTTL {
+				_ = os.Remove(lockPath)
+				continue
+			}
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("timeout acquiring hook state lock: %s", lockPath)
+		}
+		time.Sleep(stateLockRetry)
+	}
+}
+
+func updateState(statePath string, mutate func(*dedupState)) error {
+	return withStateLock(statePath, func() error {
+		st := loadState(statePath)
+		mutate(&st)
+		return saveState(statePath, st)
+	})
 }
 
 func loadState(path string) dedupState {
 	st := dedupState{Entries: map[string]int64{}}
+	if err := verifyNotSymlink(path); err != nil {
+		return st
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return st
@@ -518,31 +611,38 @@ func loadState(path string) dedupState {
 	return st
 }
 
-func saveState(path string, st dedupState) {
+func saveState(path string, st dedupState) error {
+	if err := verifyNotSymlink(path); err != nil {
+		return err
+	}
 	data, err := json.Marshal(st)
 	if err != nil {
-		return
+		return err
 	}
 	dir := filepath.Dir(path)
 	tmp, err := os.CreateTemp(dir, ".secopt-state-*")
 	if err != nil {
-		return
+		return err
 	}
 	tmpName := tmp.Name()
 	_ = tmp.Chmod(0o600)
 	if _, err := tmp.Write(data); err != nil {
 		_ = tmp.Close()
 		_ = os.Remove(tmpName)
-		return
+		return err
 	}
 	if err := tmp.Sync(); err != nil {
 		_ = tmp.Close()
 		_ = os.Remove(tmpName)
-		return
+		return err
 	}
 	if err := tmp.Close(); err != nil {
 		_ = os.Remove(tmpName)
-		return
+		return err
 	}
-	_ = os.Rename(tmpName, path)
+	if err := verifyNotSymlink(path); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	return os.Rename(tmpName, path)
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -67,9 +68,12 @@ type globalFlags struct {
 	outPath      string
 	failOn       string
 	configPath   string
-	includeTests bool
-	noColor      bool
-	verbose      bool
+	includeTests  bool
+	noColor       bool
+	verbose       bool
+	groupByRule   bool
+	baseline      string
+	writeBaseline string
 }
 
 func addGlobalFlags(fs *flag.FlagSet) *globalFlags {
@@ -77,84 +81,134 @@ func addGlobalFlags(fs *flag.FlagSet) *globalFlags {
 	fs.StringVar(&g.format, "format", "text", "Output format: text|json|sarif|md")
 	fs.StringVar(&g.outPath, "out", "", "Write output atomically to file instead of stdout")
 	fs.StringVar(&g.failOn, "fail-on", "", "Failure severity threshold: critical|high|medium|low|info|none")
-	fs.StringVar(&g.configPath, "config", "", "Explicit .security-optimize.json path")
+	fs.StringVar(&g.configPath, "config", "", "Explicit .secopt.json path (also accepts legacy .security-optimize.json)")
 	fs.BoolVar(&g.includeTests, "include-tests", false, "Do not downgrade findings in test/fixture files")
 	fs.BoolVar(&g.noColor, "no-color", false, "Disable ANSI colors")
 	fs.BoolVar(&g.verbose, "verbose", false, "Verbose diagnostic messages to stderr")
+	fs.BoolVar(&g.groupByRule, "group-by-rule", false, "Group text findings by RuleID")
+	fs.StringVar(&g.baseline, "baseline", "", "Path to .secopt-baseline.json to suppress known findings")
+	fs.StringVar(&g.writeBaseline, "write-baseline", "", "Write current finding fingerprints to baseline JSON file")
 	return g
 }
 
 func main() {
-	if len(os.Args) < 2 {
-		printUsage()
-		os.Exit(model.ExitOperational)
-	}
-	sub := strings.ToLower(os.Args[1])
-	args := os.Args[2:]
-
-	var code int
-	switch sub {
-	case "calibrate":
-		code = cmdCalibrate(args)
-	case "scan":
-		code = cmdScan(args)
-	case "infra":
-		code = cmdInfra(args)
-	case "gate":
-		code = cmdGate(args)
-	case "live":
-		code = cmdLive(args)
-	case "fix":
-		code = cmdFix(args)
-	case "scaffold":
-		code = cmdScaffold(args)
-	case "verify-hash":
-		code = cmdVerifyHash(args)
-	case "hook":
-		code = cmdHook(args)
-	case "rules":
-		code = cmdRules(args)
-	case "all":
-		code = cmdAll(args)
-	case "version", "-v", "--version":
-		code = cmdVersion()
-	case "help", "-h", "--help":
-		printUsage()
-		code = model.ExitOK
-	default:
-		fmt.Fprintf(os.Stderr, "secopt: unknown subcommand %q\n", sub)
-		printUsage()
-		code = model.ExitOperational
-	}
-	os.Exit(code)
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
-func printUsage() {
-	fmt.Fprintf(os.Stderr, `%s v%s by %s (100%% Go stdlib, Zero LLM)
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) < 1 {
+		printUsage(stderr)
+		return model.ExitOperational
+	}
+	sub := strings.ToLower(args[0])
+	rest := args[1:]
+
+	switch sub {
+	case "init":
+		return cmdInit(rest, stdout, stderr)
+	case "calibrate":
+		return cmdCalibrate(rest, stdout, stderr)
+	case "scan":
+		return cmdScan(rest, stdout, stderr)
+	case "infra":
+		return cmdInfra(rest, stdout, stderr)
+	case "gate":
+		return cmdGate(rest, stdout, stderr)
+	case "live":
+		return cmdLive(rest, stdout, stderr)
+	case "fix":
+		return cmdFix(rest, stdout, stderr)
+	case "scaffold":
+		return cmdScaffold(rest, stdout, stderr)
+	case "verify-hash":
+		return cmdVerifyHash(rest, stdout, stderr)
+	case "hook":
+		return cmdHook(rest, stdout, stderr)
+	case "rules":
+		return cmdRules(rest, stdout, stderr)
+	case "all":
+		return cmdAll(rest, stdout, stderr)
+	case "version", "-v", "--version":
+		return cmdVersion(stdout)
+	case "help", "-h", "--help":
+		printUsage(stderr)
+		return model.ExitOK
+	default:
+		fmt.Fprintf(stderr, "secopt: unknown subcommand %q\n", sub)
+		printUsage(stderr)
+		return model.ExitOperational
+	}
+}
+
+func printUsage(stderr io.Writer) {
+	fmt.Fprintf(stderr, `%s v%s by %s (100%% Go stdlib, Zero LLM)
 
 Usage:
   secopt <command> [flags] [target]
 
-Commands:
-  calibrate [path]      Detect languages, frameworks, scale, and anti-overengineering advice
-  scan [path]           Run calibrated polyglot SAST, crypto, secrets, BaaS/DB, and cross-file scan
-  infra [path]          Audit Caddyfile, Nginx, Docker/Compose, Systemd, Cloudflared, Backup, Blueprints
-  gate [path]           Run anti-tamper git diff gate, risk tiering, and changed-file scan
-  live <url>            Verify live HTTP headers, probes, TLS >= 1.2, and DNS (SPF/DMARC/CAA)
-  fix [path]            Deterministic safe auto-fixer (--dry-run default, --apply to write)
-  scaffold              Generate hardened embedded config templates
-  verify-hash <file>    Verify SHA-256 checksum in constant time
-  hook                  Universal AI CLI / Git lifecycle hook handler
-  rules                 List and filter all built-in rules
+Core Commands:
   all [path]            Full pipeline: calibrate -> scan -> infra -> gate (+ optional --live <url>)
+  scan [path]           Run calibrated polyglot SAST, crypto, secrets, BaaS/DB, and cross-file scan
+  hook                  Universal AI CLI / Git lifecycle hook handler
+  gate [path]           Run anti-tamper git diff gate, risk tiering, and changed-file scan
+  infra [path]          Audit Caddyfile, Nginx, Docker/Compose, Systemd, Cloudflared, Backup, Blueprints
+  rules                 List and filter all built-in rules
   version               Print tool version and platform metadata
+
+Utility Commands:
+  init [path]           Write canonical starter .secopt.json config in target directory
+  calibrate [path]      Detect languages, frameworks, scale, and anti-overengineering advice
+  fix [path]            5 deterministic safe fixers (--dry-run default, backup-first on --apply)
+  scaffold              Generate hardened embedded config templates
+  live <url>            Verify live HTTP headers, TLS >= 1.2, and DNS (SSRF-guarded by default)
+  verify-hash <file>    Verify SHA-256 checksum in constant time
 `, model.BrandTitle, model.ToolVersion, model.Author)
 }
 
-func cmdVersion() int {
-	fmt.Printf("%s %s (%s by %s, %s, %s/%s)\n",
+func cmdVersion(stdout io.Writer) int {
+	fmt.Fprintf(stdout, "%s %s (%s by %s, %s, %s/%s)\n",
 		model.BinaryName, model.ToolVersion, model.BrandTitle, model.Author,
 		runtime.Version(), runtime.GOOS, runtime.GOARCH)
+	return model.ExitOK
+}
+
+func cmdInit(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("init", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	force := fs.Bool("force", false, "Overwrite existing .secopt.json if present")
+	if err := parseFlags(fs, args); err != nil {
+		return model.ExitOperational
+	}
+	targetArg := fs.Arg(0)
+	if targetArg == "" {
+		targetArg = "."
+	}
+	absTarget, err := filepath.Abs(filepath.Clean(targetArg))
+	if err != nil {
+		fmt.Fprintf(stderr, "secopt init: %v\n", err)
+		return model.ExitOperational
+	}
+	if err := os.MkdirAll(absTarget, 0o755); err != nil {
+		fmt.Fprintf(stderr, "secopt init: %v\n", err)
+		return model.ExitOperational
+	}
+	cfgOut := filepath.Join(absTarget, ".secopt.json")
+	if !*force {
+		if _, err := os.Lstat(cfgOut); err == nil {
+			fmt.Fprintf(stderr, "secopt init: %s already exists (pass --force to overwrite)\n", cfgOut)
+			return model.ExitOperational
+		}
+	}
+	raw, err := json.MarshalIndent(config.Default(), "", "  ")
+	if err != nil {
+		fmt.Fprintf(stderr, "secopt init: %v\n", err)
+		return model.ExitOperational
+	}
+	if err := atomicWriteReport(cfgOut, append(raw, '\n')); err != nil {
+		fmt.Fprintf(stderr, "secopt init: write config: %v\n", err)
+		return model.ExitOperational
+	}
+	fmt.Fprintf(stdout, "Initialized: %s\n", filepath.ToSlash(cfgOut))
 	return model.ExitOK
 }
 
@@ -191,12 +245,45 @@ func loadConfigAndTarget(g *globalFlags, targetArg string) (string, *config.Conf
 	return absTarget, cfg, failOn, nil
 }
 
-func emitReport(r model.Report, g *globalFlags) int {
+func emitReport(r model.Report, g *globalFlags, stdout, stderr io.Writer) int {
+	if g.writeBaseline != "" {
+		if err := model.SaveBaseline(g.writeBaseline, r.Findings); err != nil {
+			fmt.Fprintf(stderr, "secopt: write-baseline error: %v\n", err)
+			return model.ExitOperational
+		}
+		if g.verbose {
+			fmt.Fprintf(stderr, "secopt: wrote baseline (%d findings) to %s\n", len(r.Findings), g.writeBaseline)
+		}
+	}
+	if g.baseline != "" {
+		bl, err := model.LoadBaseline(g.baseline)
+		if err != nil {
+			fmt.Fprintf(stderr, "secopt: baseline error: %v\n", err)
+			return model.ExitOperational
+		}
+		kept, suppressed := model.FilterBaseline(r.Findings, bl)
+		r.Findings = kept
+		r.Summary = model.Summarize(kept)
+		failOn := model.SevHigh
+		if g.failOn != "" {
+			if p, ok := model.ParseSeverity(g.failOn); ok {
+				failOn = p
+			}
+		}
+		r.ExitCode = model.DetermineExitCode(kept, failOn, r.Tampered)
+		if suppressed > 0 && g.verbose {
+			fmt.Fprintf(stderr, "secopt: baseline suppressed %d known finding(s)\n", suppressed)
+		}
+	}
 	var data []byte
 	var err error
 	switch strings.ToLower(g.format) {
 	case "text", "":
-		data = []byte(report.RenderText(r, g.noColor))
+		if g.groupByRule {
+			data = []byte(report.RenderTextGrouped(r, g.noColor))
+		} else {
+			data = []byte(report.RenderText(r, g.noColor))
+		}
 	case "json":
 		data, err = report.RenderJSON(r)
 	case "sarif":
@@ -204,21 +291,21 @@ func emitReport(r model.Report, g *globalFlags) int {
 	case "md", "markdown":
 		data = []byte(report.RenderMarkdown(r))
 	default:
-		fmt.Fprintf(os.Stderr, "secopt: unsupported format %q (want text|json|sarif|md)\n", g.format)
+		fmt.Fprintf(stderr, "secopt: unsupported format %q (want text|json|sarif|md)\n", g.format)
 		return model.ExitOperational
 	}
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt: render report: %v\n", err)
+		fmt.Fprintf(stderr, "secopt: render report: %v\n", err)
 		return model.ExitOperational
 	}
 	if g.outPath != "" {
 		if err := atomicWriteReport(g.outPath, data); err != nil {
-			fmt.Fprintf(os.Stderr, "secopt: write %s: %v\n", g.outPath, err)
+			fmt.Fprintf(stderr, "secopt: write %s: %v\n", g.outPath, err)
 			return model.ExitOperational
 		}
 		return r.ExitCode
 	}
-	_, _ = os.Stdout.Write(data)
+	_, _ = stdout.Write(data)
 	return r.ExitCode
 }
 
@@ -275,31 +362,32 @@ func toUpperSet(items []string) map[string]bool {
 	return m
 }
 
-func cmdCalibrate(args []string) int {
+func cmdCalibrate(args []string, stdout, stderr io.Writer) int {
 	start := time.Now()
 	fs := flag.NewFlagSet("calibrate", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	g := addGlobalFlags(fs)
-	writeCfg := fs.Bool("write-config", false, "Write starter .security-optimize.json in target root")
+	writeCfg := fs.Bool("write-config", false, "Write starter .secopt.json in target root")
 	if err := parseFlags(fs, args); err != nil {
 		return model.ExitOperational
 	}
 	target, cfg, _, err := loadConfigAndTarget(g, fs.Arg(0))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt calibrate: %v\n", err)
+		fmt.Fprintf(stderr, "secopt calibrate: %v\n", err)
 		return model.ExitOperational
 	}
 	entries, err := walker.Walk(target, walker.WalkOptions{MaxFileBytes: cfg.MaxFileBytes, IgnorePaths: cfg.IgnorePaths, ReadContent: false, IncludeBuild: true})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt calibrate: %v\n", err)
+		fmt.Fprintf(stderr, "secopt calibrate: %v\n", err)
 		return model.ExitOperational
 	}
 	prof := calibrate.Calibrate(target, entries, cfg.ForceLanguages)
 	if *writeCfg {
-		cfgOut := filepath.Join(target, ".security-optimize.json")
+		cfgOut := filepath.Join(target, ".secopt.json")
 		starter := config.Default()
 		raw, _ := json.MarshalIndent(starter, "", "  ")
 		if err := atomicWriteReport(cfgOut, append(raw, '\n')); err != nil {
-			fmt.Fprintf(os.Stderr, "secopt calibrate: write config: %v\n", err)
+			fmt.Fprintf(stderr, "secopt calibrate: write config: %v\n", err)
 			return model.ExitOperational
 		}
 	}
@@ -308,12 +396,13 @@ func cmdCalibrate(args []string) int {
 		Timestamp: time.Now().UTC().Format(time.RFC3339), DurationMs: time.Since(start).Milliseconds(),
 		Profile: prof, Summary: model.ReportSummary{}, Findings: []model.Finding{}, ExitCode: model.ExitOK,
 	}
-	return emitReport(r, g)
+	return emitReport(r, g, stdout, stderr)
 }
 
-func cmdScan(args []string) int {
+func cmdScan(args []string, stdout, stderr io.Writer) int {
 	start := time.Now()
 	fs := flag.NewFlagSet("scan", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	g := addGlobalFlags(fs)
 	changedOnly := fs.Bool("changed-only", false, "Scan only files changed in git diff")
 	langOverride := fs.String("lang", "", "Override detected languages (comma-separated)")
@@ -323,7 +412,7 @@ func cmdScan(args []string) int {
 	}
 	target, cfg, failOn, err := loadConfigAndTarget(g, fs.Arg(0))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt scan: %v\n", err)
+		fmt.Fprintf(stderr, "secopt scan: %v\n", err)
 		return model.ExitOperational
 	}
 	if *langOverride != "" {
@@ -333,7 +422,7 @@ func cmdScan(args []string) int {
 	if *changedOnly {
 		res, err := gate.Run(context.Background(), gate.Options{Root: target})
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "secopt scan --changed-only: %v\n", err)
+			fmt.Fprintf(stderr, "secopt scan --changed-only: %v\n", err)
 			return model.ExitOperational
 		}
 		onlyFiles = map[string]bool{}
@@ -343,7 +432,7 @@ func cmdScan(args []string) int {
 	}
 	entries, err := walker.Walk(target, walker.WalkOptions{MaxFileBytes: cfg.MaxFileBytes, IgnorePaths: cfg.IgnorePaths, ReadContent: true, IncludeBuild: true, OnlyFiles: onlyFiles})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt scan: %v\n", err)
+		fmt.Fprintf(stderr, "secopt scan: %v\n", err)
 		return model.ExitOperational
 	}
 	prof := calibrate.Calibrate(target, entries, cfg.ForceLanguages)
@@ -356,24 +445,25 @@ func cmdScan(args []string) int {
 		Timestamp: time.Now().UTC().Format(time.RFC3339), DurationMs: time.Since(start).Milliseconds(),
 		Profile: prof, Summary: model.Summarize(findings), Findings: findings, ExitCode: exitCode,
 	}
-	return emitReport(r, g)
+	return emitReport(r, g, stdout, stderr)
 }
 
-func cmdInfra(args []string) int {
+func cmdInfra(args []string, stdout, stderr io.Writer) int {
 	start := time.Now()
 	fs := flag.NewFlagSet("infra", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	g := addGlobalFlags(fs)
 	if err := parseFlags(fs, args); err != nil {
 		return model.ExitOperational
 	}
 	target, cfg, failOn, err := loadConfigAndTarget(g, fs.Arg(0))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt infra: %v\n", err)
+		fmt.Fprintf(stderr, "secopt infra: %v\n", err)
 		return model.ExitOperational
 	}
 	entries, err := walker.Walk(target, walker.WalkOptions{MaxFileBytes: cfg.MaxFileBytes, IgnorePaths: cfg.IgnorePaths, ReadContent: true})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt infra: %v\n", err)
+		fmt.Fprintf(stderr, "secopt infra: %v\n", err)
 		return model.ExitOperational
 	}
 	findings := applyConfigToFindings(cfg, infra.AuditFiles(entries))
@@ -383,12 +473,13 @@ func cmdInfra(args []string) int {
 		Timestamp: time.Now().UTC().Format(time.RFC3339), DurationMs: time.Since(start).Milliseconds(),
 		Summary: model.Summarize(findings), Findings: findings, ExitCode: exitCode,
 	}
-	return emitReport(r, g)
+	return emitReport(r, g, stdout, stderr)
 }
 
-func cmdGate(args []string) int {
+func cmdGate(args []string, stdout, stderr io.Writer) int {
 	start := time.Now()
 	fs := flag.NewFlagSet("gate", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	g := addGlobalFlags(fs)
 	baseRef := fs.String("base", "", "Base git ref for diff (<ref>...HEAD)")
 	staged := fs.Bool("staged", false, "Inspect staged changes (--cached)")
@@ -398,12 +489,12 @@ func cmdGate(args []string) int {
 	}
 	target, cfg, failOn, err := loadConfigAndTarget(g, fs.Arg(0))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt gate: %v\n", err)
+		fmt.Fprintf(stderr, "secopt gate: %v\n", err)
 		return model.ExitOperational
 	}
 	res, err := gate.Run(context.Background(), gate.Options{Root: target, BaseRef: *baseRef, Staged: *staged})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt gate: %v\n", err)
+		fmt.Fprintf(stderr, "secopt gate: %v\n", err)
 		return model.ExitOperational
 	}
 
@@ -439,7 +530,7 @@ func cmdGate(args []string) int {
 			ExitCode: exitCode, TimestampUTC: time.Now().UTC().Format(time.RFC3339), Summary: sum,
 		}
 		if err := gate.WriteProvenance(*provOut, prov); err != nil {
-			fmt.Fprintf(os.Stderr, "secopt gate: write provenance: %v\n", err)
+			fmt.Fprintf(stderr, "secopt gate: write provenance: %v\n", err)
 			return model.ExitOperational
 		}
 	}
@@ -449,12 +540,13 @@ func cmdGate(args []string) int {
 		Timestamp: time.Now().UTC().Format(time.RFC3339), DurationMs: time.Since(start).Milliseconds(),
 		RiskTier: res.RiskTier, Tampered: res.Tampered, Summary: sum, Findings: findings, ExitCode: exitCode,
 	}
-	return emitReport(r, g)
+	return emitReport(r, g, stdout, stderr)
 }
 
-func cmdLive(args []string) int {
+func cmdLive(args []string, stdout, stderr io.Writer) int {
 	start := time.Now()
 	fs := flag.NewFlagSet("live", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	g := addGlobalFlags(fs)
 	healthPath := fs.String("health-path", "/api/health", "Health check endpoint path")
 	ogPath := fs.String("og-path", "/og-banner.png", "OG social preview image path")
@@ -465,19 +557,21 @@ func cmdLive(args []string) int {
 	skipHealth := fs.Bool("skip-health", false, "Skip HTTP health endpoint probe")
 	strictWAF := fs.Bool("strict-waf", false, "Treat unblocked HTTrack UA as low finding instead of info")
 	dnsServer := fs.String("dns-server", "", "Custom DNS server for CAA/TXT lookup")
+	allowPrivate := fs.Bool("allow-private", false, "Allow probing loopback/private/link-local targets (local staging only)")
+	confirmTarget := fs.Bool("confirm-target", false, "Confirm authorization to probe sensitive paths (/.env, /.git/HEAD, /_/)")
 	if err := parseFlags(fs, args); err != nil {
 		return model.ExitOperational
 	}
 	rawURL := fs.Arg(0)
 	if rawURL == "" {
-		fmt.Fprintln(os.Stderr, "secopt live: target URL is required")
+		fmt.Fprintln(stderr, "secopt live: target URL is required")
 		return model.ExitOperational
 	}
 	failOn := model.SevHigh
 	if g.failOn != "" {
 		p, ok := model.ParseSeverity(g.failOn)
 		if !ok {
-			fmt.Fprintf(os.Stderr, "secopt live: invalid --fail-on %q\n", g.failOn)
+			fmt.Fprintf(stderr, "secopt live: invalid --fail-on %q\n", g.failOn)
 			return model.ExitOperational
 		}
 		failOn = p
@@ -485,10 +579,10 @@ func cmdLive(args []string) int {
 	findings, err := livecheck.Run(context.Background(), livecheck.Options{
 		TargetURL: rawURL, HealthPath: *healthPath, OGPath: *ogPath, MediaPath: *mediaPath,
 		AdminPath: *adminPath, ExpectCFAccess: *expectCF, SkipDNS: *skipDNS, SkipHealth: *skipHealth,
-		StrictWAF: *strictWAF, DNSServer: *dnsServer,
+		StrictWAF: *strictWAF, DNSServer: *dnsServer, AllowPrivate: *allowPrivate, ConfirmTarget: *confirmTarget,
 	})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt live: %v\n", err)
+		fmt.Fprintf(stderr, "secopt live: %v\n", err)
 		return model.ExitOperational
 	}
 	exitCode := model.DetermineExitCode(findings, failOn, false)
@@ -497,21 +591,23 @@ func cmdLive(args []string) int {
 		Timestamp: time.Now().UTC().Format(time.RFC3339), DurationMs: time.Since(start).Milliseconds(),
 		Summary: model.Summarize(findings), Findings: findings, ExitCode: exitCode,
 	}
-	return emitReport(r, g)
+	return emitReport(r, g, stdout, stderr)
 }
 
-func cmdFix(args []string) int {
+func cmdFix(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("fix", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	g := addGlobalFlags(fs)
 	dryRun := fs.Bool("dry-run", true, "Preview unified diffs without modifying files")
 	apply := fs.Bool("apply", false, "Apply deterministic safe fixes atomically")
+	allowDelete := fs.Bool("allow-delete", false, "Permanently delete sourcemaps instead of moving to .secopt-backup/")
 	only := fs.String("only", "", "Limit fixes by fix ID or rule ID (comma-separated)")
 	if err := parseFlags(fs, args); err != nil {
 		return model.ExitOperational
 	}
 	target, cfg, _, err := loadConfigAndTarget(g, fs.Arg(0))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt fix: %v\n", err)
+		fmt.Fprintf(stderr, "secopt fix: %v\n", err)
 		return model.ExitOperational
 	}
 	shouldApply := *apply
@@ -520,12 +616,12 @@ func cmdFix(args []string) int {
 	}
 	entries, err := walker.Walk(target, walker.WalkOptions{MaxFileBytes: cfg.MaxFileBytes, IgnorePaths: cfg.IgnorePaths, ReadContent: true, IncludeBuild: true})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt fix: %v\n", err)
+		fmt.Fprintf(stderr, "secopt fix: %v\n", err)
 		return model.ExitOperational
 	}
-	changes, err := autofix.Run(autofix.Options{Root: target, Apply: shouldApply, Only: toUpperSet(splitCSV(*only))}, entries)
+	changes, err := autofix.Run(autofix.Options{Root: target, Apply: shouldApply, AllowDelete: *allowDelete, Only: toUpperSet(splitCSV(*only))}, entries)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt fix: %v\n", err)
+		fmt.Fprintf(stderr, "secopt fix: %v\n", err)
 		return model.ExitOperational
 	}
 	if strings.ToLower(g.format) == "json" {
@@ -533,16 +629,16 @@ func cmdFix(args []string) int {
 		data = append(data, '\n')
 		if g.outPath != "" {
 			if err := atomicWriteReport(g.outPath, data); err != nil {
-				fmt.Fprintf(os.Stderr, "secopt fix: %v\n", err)
+				fmt.Fprintf(stderr, "secopt fix: %v\n", err)
 				return model.ExitOperational
 			}
 			return model.ExitOK
 		}
-		_, _ = os.Stdout.Write(data)
+		_, _ = stdout.Write(data)
 		return model.ExitOK
 	}
 	if len(changes) == 0 {
-		fmt.Println("No deterministic auto-fixes applicable.")
+		fmt.Fprintln(stdout, "No deterministic auto-fixes applicable.")
 		return model.ExitOK
 	}
 	mode := "DRY-RUN"
@@ -550,19 +646,23 @@ func cmdFix(args []string) int {
 		mode = "APPLIED"
 	}
 	for _, c := range changes {
-		fmt.Printf("[%s] %s (%s) %s -> %s\n", mode, c.FixID, c.RuleID, c.Action, c.File)
+		fmt.Fprintf(stdout, "[%s] %s (%s) %s -> %s\n", mode, c.FixID, c.RuleID, c.Action, c.File)
 		if c.Note != "" {
-			fmt.Printf("  note: %s\n", c.Note)
+			fmt.Fprintf(stdout, "  note: %s\n", c.Note)
 		}
 		if c.Diff != "" {
-			fmt.Print(c.Diff)
+			fmt.Fprint(stdout, c.Diff)
 		}
+	}
+	if !shouldApply && len(changes) > 0 {
+		fmt.Fprintln(stdout, "Run again with --apply to write changes atomically.")
 	}
 	return model.ExitOK
 }
 
-func cmdScaffold(args []string) int {
+func cmdScaffold(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("scaffold", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	typ := fs.String("type", "all", "Template type: caddy|nginx|systemd|cloudflared|pb-env|pb-migration|robots|backup|docker|all")
 	domain := fs.String("domain", "example.com", "Target domain name")
 	port := fs.Int("port", 8090, "Local origin backend port")
@@ -576,17 +676,18 @@ func cmdScaffold(args []string) int {
 		Type: *typ, Domain: *domain, Port: *port, ServiceUser: *user, OutDir: *outDir, Force: *force,
 	})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt scaffold: %v\n", err)
+		fmt.Fprintf(stderr, "secopt scaffold: %v\n", err)
 		return model.ExitOperational
 	}
 	for _, p := range written {
-		fmt.Printf("Generated: %s\n", filepath.ToSlash(p))
+		fmt.Fprintf(stdout, "Generated: %s\n", filepath.ToSlash(p))
 	}
 	return model.ExitOK
 }
 
-func cmdVerifyHash(args []string) int {
+func cmdVerifyHash(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("verify-hash", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	expected := fs.String("sha256", "", "Expected 64-char hex SHA-256 digest")
 	checksumsPath := fs.String("checksums", "", "Path to checksums.txt file")
 	if err := parseFlags(fs, args); err != nil {
@@ -594,7 +695,7 @@ func cmdVerifyHash(args []string) int {
 	}
 	target := fs.Arg(0)
 	if target == "" {
-		fmt.Fprintln(os.Stderr, "secopt verify-hash: target file is required")
+		fmt.Fprintln(stderr, "secopt verify-hash: target file is required")
 		return model.ExitOperational
 	}
 	var err error
@@ -605,22 +706,23 @@ func cmdVerifyHash(args []string) int {
 	} else {
 		sum, hashErr := checksum.FileSHA256(target)
 		if hashErr != nil {
-			fmt.Fprintf(os.Stderr, "secopt verify-hash: %v\n", hashErr)
+			fmt.Fprintf(stderr, "secopt verify-hash: %v\n", hashErr)
 			return model.ExitOperational
 		}
-		fmt.Printf("%s  %s\n", sum, filepath.Base(target))
+		fmt.Fprintf(stdout, "%s  %s\n", sum, filepath.Base(target))
 		return model.ExitOK
 	}
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt verify-hash: FAIL: %v\n", err)
+		fmt.Fprintf(stderr, "secopt verify-hash: FAIL: %v\n", err)
 		return model.ExitFindings
 	}
-	fmt.Printf("OK: %s SHA-256 verified (constant-time)\n", filepath.Base(target))
+	fmt.Fprintf(stdout, "OK: %s SHA-256 verified (constant-time)\n", filepath.Base(target))
 	return model.ExitOK
 }
 
-func cmdHook(args []string) int {
+func cmdHook(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("hook", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	event := fs.String("event", "pre", "Hook event: pre|post|stop")
 	host := fs.String("host", "auto", "Host format: auto|agy|claude|gemini|codex|portable|git")
 	blockOn := fs.String("block-on", "critical", "Blocking severity threshold: critical|high")
@@ -631,8 +733,8 @@ func cmdHook(args []string) int {
 	if !ok || sev == "" {
 		sev = model.SevCritical
 	}
-	if err := hook.Handle(context.Background(), os.Stdin, os.Stdout, hook.Options{Event: *event, Host: *host, BlockOn: sev}); err != nil {
-		_, _ = os.Stdout.Write([]byte("{}\n"))
+	if err := hook.Handle(context.Background(), os.Stdin, stdout, hook.Options{Event: *event, Host: *host, BlockOn: sev}); err != nil {
+		_, _ = stdout.Write([]byte("{}\n"))
 		return model.ExitOK
 	}
 	return model.ExitOK
@@ -648,8 +750,9 @@ func allCatalogRules() []model.RuleMeta {
 	return all
 }
 
-func cmdRules(args []string) int {
+func cmdRules(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("rules", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	langFilter := fs.String("lang", "", "Filter by language")
 	catFilter := fs.String("category", "", "Filter by category")
 	search := fs.String("search", "", "Substring search in ID, title, or alias")
@@ -690,16 +793,16 @@ func cmdRules(args []string) int {
 	switch strings.ToLower(*format) {
 	case "json":
 		data, _ := json.MarshalIndent(filtered, "", "  ")
-		_, _ = os.Stdout.Write(append(data, '\n'))
+		_, _ = stdout.Write(append(data, '\n'))
 	case "md", "markdown":
-		fmt.Println("| Rule ID | Legacy Alias | Category | Severity | Languages | Title |")
-		fmt.Println("|---|---|---|---|---|---|")
+		fmt.Fprintln(stdout, "| Rule ID | Legacy Alias | Category | Severity | Languages | Title |")
+		fmt.Fprintln(stdout, "|---|---|---|---|---|---|")
 		for _, m := range filtered {
 			ls := make([]string, 0, len(m.Languages))
 			for _, l := range m.Languages {
 				ls = append(ls, string(l))
 			}
-			fmt.Printf("| `%s` | `%s` | %s | %s | %s | %s |\n",
+			fmt.Fprintf(stdout, "| `%s` | `%s` | %s | %s | %s | %s |\n",
 				m.ID, m.LegacyAlias, m.Category, m.Severity, strings.Join(ls, ", "), m.Title)
 		}
 	default:
@@ -708,16 +811,17 @@ func cmdRules(args []string) int {
 			if m.LegacyAlias != "" {
 				alias = " (" + m.LegacyAlias + ")"
 			}
-			fmt.Printf("%-14s [%-8s] %-9s %s%s\n", m.ID, m.Severity, m.Category, m.Title, alias)
+			fmt.Fprintf(stdout, "%-14s [%-8s] %-9s %s%s\n", m.ID, m.Severity, m.Category, m.Title, alias)
 		}
-		fmt.Printf("\nTotal rules listed: %d\n", len(filtered))
+		fmt.Fprintf(stdout, "\nTotal rules listed: %d\n", len(filtered))
 	}
 	return model.ExitOK
 }
 
-func cmdAll(args []string) int {
+func cmdAll(args []string, stdout, stderr io.Writer) int {
 	start := time.Now()
 	fs := flag.NewFlagSet("all", flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	g := addGlobalFlags(fs)
 	liveURL := fs.String("live", "", "Optional live HTTPS URL to probe as part of full pipeline")
 	if err := parseFlags(fs, args); err != nil {
@@ -725,13 +829,13 @@ func cmdAll(args []string) int {
 	}
 	target, cfg, failOn, err := loadConfigAndTarget(g, fs.Arg(0))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt all: %v\n", err)
+		fmt.Fprintf(stderr, "secopt all: %v\n", err)
 		return model.ExitOperational
 	}
 
 	entries, err := walker.Walk(target, walker.WalkOptions{MaxFileBytes: cfg.MaxFileBytes, IgnorePaths: cfg.IgnorePaths, ReadContent: true, IncludeBuild: true})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "secopt all: %v\n", err)
+		fmt.Fprintf(stderr, "secopt all: %v\n", err)
 		return model.ExitOperational
 	}
 
@@ -748,14 +852,14 @@ func cmdAll(args []string) int {
 			tampered = res.Tampered
 			findings = append(findings, res.Findings...)
 		} else if g.verbose {
-			fmt.Fprintf(os.Stderr, "secopt all: git gate skipped: %v\n", err)
+			fmt.Fprintf(stderr, "secopt all: git gate skipped: %v\n", err)
 		}
 	}
 
 	if *liveURL != "" {
 		lf, err := livecheck.Run(context.Background(), livecheck.Options{TargetURL: *liveURL})
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "secopt all --live: %v\n", err)
+			fmt.Fprintf(stderr, "secopt all --live: %v\n", err)
 			return model.ExitOperational
 		}
 		findings = append(findings, lf...)
@@ -769,7 +873,7 @@ func cmdAll(args []string) int {
 		Profile: prof, RiskTier: riskTier, Tampered: tampered,
 		Summary: model.Summarize(findings), Findings: findings, ExitCode: exitCode,
 	}
-	return emitReport(r, g)
+	return emitReport(r, g, stdout, stderr)
 }
 
 func applyConfigToFindings(cfg *config.Config, in []model.Finding) []model.Finding {

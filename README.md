@@ -1,209 +1,269 @@
 <p align="center">
-  <img src="assets/secopt-banner.png" alt="secopt banner" width="100%" />
+  <img src="assets/secopt-banner.png" alt="Secopt banner" width="100%" />
 </p>
 
-<h1 align="center">Secopt - Security Optimizer</h1>
+<h1 align="center">Secopt (Security Optimizer)</h1>
 
 <p align="center">
-  Anyone can build for the web now and ship gaps they never saw.<br />
-  Offline pure-Go security optimizer with 179 deterministic rules to unearth flaws and pack the ground solid.
+  Offline, blocking deterministic security gate for AI coding CLIs (Antigravity, Claude Code, Gemini CLI, Codex, OpenCode, Cursor) and Git hooks.<br />
+  1 static Go binary, 0 external dependencies, 0 Python, 0 LLM tokens.
 </p>
 
 <p align="center">
-  <a href="#origin-status-and-safety-notice"><img src="https://img.shields.io/badge/version-0.0.1--alpha-0B172B?style=flat-square&labelColor=07101F&color=0891B2" alt="Version 0.0.1-alpha" /></a>
-  <a href="#design-invariants"><img src="https://img.shields.io/badge/go.mod-0%20external%20deps-0B172B?style=flat-square&labelColor=07101F&color=0E7490" alt="Zero external dependencies" /></a>
-  <a href="#design-invariants"><img src="https://img.shields.io/badge/runtime-offline%20%7C%200%20LLM-0B172B?style=flat-square&labelColor=07101F&color=0284C7" alt="Zero LLM runtime" /></a>
-  <a href="#design-invariants"><img src="https://img.shields.io/badge/python-0%20files-0B172B?style=flat-square&labelColor=07101F&color=155E75" alt="Zero Python files" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0B172B?style=flat-square&labelColor=07101F&color=0D9488" alt="Apache-2.0 License" /></a>
+  <a href="#stability-versioning--verification-status"><img src="https://img.shields.io/badge/version-0.1.0-45C4E0?style=flat-square&labelColor=0B1220&color=45C4E0" alt="Version 0.1.0" /></a>
+  <a href="go.mod"><img src="https://img.shields.io/badge/go.mod-0%20external%20deps-22324D?style=flat-square&labelColor=0B1220&color=22324D" alt="Zero external dependencies" /></a>
+  <a href="#when-to-use-secopt-vs-other-tools"><img src="https://img.shields.io/badge/runtime-offline%20%7C%200%20LLM-22324D?style=flat-square&labelColor=0B1220&color=22324D" alt="Zero LLM runtime" /></a>
+  <a href="BENCHMARK.md"><img src="https://img.shields.io/badge/rules-179%20deterministic-22324D?style=flat-square&labelColor=0B1220&color=22324D" alt="179 deterministic rules" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-22324D?style=flat-square&labelColor=0B1220&color=22324D" alt="Apache-2.0 License" /></a>
 </p>
 
-`secopt` is a static Go binary and multi-agent plugin by [Lustresense](https://lustresense.me). The name pairs **Security Optimizer** with ***sekop*** (Indonesian for **shovel**): a straightforward, sharp hand tool built to scoop out baseline security gaps left behind by fast agentic AI coding, and pack the ground solid before you ship — locally, in milliseconds, without sending source code to a remote API.
+## Philosophy: Shovel, Key, and Shield
 
-## Origin, status, and safety notice
+Fast agentic AI coding leaves predictable gaps behind: hardcoded secrets, loose database rules, permissive reverse-proxy headers, and skipped pre-commit checks. Waiting for a full CI run or sending diffs to another LLM adds latency, cost, and network exposure.
 
-In the agentic era, anyone can ship code fast — and just as easily bury basic security flaws beneath working features. Like a *sekop* (shovel), `secopt` exists to dig those baseline gaps back up cleanly before deployment: injection sinks, weak crypto, leaked secrets, proxy misconfigurations, and blueprint pitfalls.
+### Why *Secopt* (*sekop*)
 
-This repository began as the owner's documented learning notes on security engineering in the agentic era, translated directly into Go code. It is published as working documentation (`v0.0.1`) rather than a battle-tested commercial scanner, and it has not yet been field-tested across broad external production setups. Review its findings against your own environment and open an issue if you hit a false positive or edge case.
+The name pairs **Security Optimizer** with ***sekop*** (Indonesian for shovel). A shovel is a plain, practical tool for groundwork: it digs out loose debris before you pour the foundation and packs the ground solid afterward. `secopt` plays that same role in a repository by clearing baseline security gaps during active coding and enforcing safe defaults with deterministic checks.
 
-Every part of this repository is plain, auditable code. There are no jailbreak prompts, no prompt-injection payloads, no hidden telemetry, and no obfuscated commands in the Go source, `AGENTS.md`, `SKILL.md`, hook configs, or install scripts. The binary compiles from the Go standard library alone (`go.mod` has zero external dependencies), and `scripts/install.sh` / `scripts/install.ps1` support `--dry-run` so you can inspect every target path before copying a single file.
+### Why the inverted Key-Shield mark
 
-## Why secopt
+The logo deliberately flips a shovel's anatomy upside down:
 
-Security tooling for small and mid-sized web projects usually lands at two extremes. Enterprise suites drown a single-VPS repo in irrelevant alerts, while AI review hooks ship your git diffs to a remote LLM and stall every edit behind a network call.
+- **Scoop as key handle and shield:** The hollow shovel scoop becomes a protective shield and bow, standing for defense and containment.
+- **Stem and rings as anchor:** The straight shaft and collar rings connect the two ends as a fixed, deterministic tool.
+- **Handle end as stepped key teeth:** The top grip turns into digital key teeth, standing for controlled access inside digital systems.
 
-`secopt` compiles into one static binary with zero third-party packages and zero Python wrappers. Before scanning, it reads your manifests and directory tree to classify languages, frameworks, monorepo modules, and deployment scale (`static-site`, `single-vps-app`, `api-backend`, `ml-ai`, and others), keeping unrelated rule packs quiet. During Git gating, it checks added diff lines for suppression pragmas (`nosemgrep`, `eslint-disable`, `trivy:ignore`, `#nosec`, `@ts-nocheck`, `secopt:ignore`) and exits with code `3` if a diff tries to silence a rule instead of fixing it.
+### Design principles
 
-## How it works
+- **Offline first:** Every scan, calibration, autofix, and scaffold runs locally with zero telemetry and zero source-code uploads.
+- **Zero external dependencies:** Built with Go 1.24 stdlib only (`CGO_ENABLED=0`), no Python runtime, and no runtime LLM calls.
+- **Deterministic exit codes:** Same input produces the same findings and exit code (`0` pass, `1` findings at or above `--fail-on`, `2` operational or SSRF error, `3` anti-tamper failure).
+- **Honest scope:** `secopt` is an inner-loop gate for AI coding hooks and Git pre-commit checks. Pair it with dedicated CI taint analysis, git-history secret scanners, and dependency CVE tools rather than expecting one tool to cover every layer.
 
-### Full pipeline (`secopt all [path]`)
+## When to use `secopt` vs other tools
 
-`secopt all` walks the repo under `walker.SafeJoin`, calibrates the stack profile, runs active code, cross-file, infrastructure, and Git checks in parallel, optionally probes a live URL, deduplicates findings by SHA-256 fingerprint, and writes text, JSON, SARIF 2.1.0, or Markdown output.
+`secopt` targets the fast inner loop (AI coding hooks and Git pre-commit gates). It complements deep taint analysis and full CVE/SCA scanners.
 
-![secopt full pipeline diagram](docs/diagrams/pipeline-flow.svg)
-
-### Multi-CLI lifecycle hooks (`secopt hook`)
-
-`secopt hook` reads hook payloads from `stdin`, auto-detects the host (`agy`, `claude`, `gemini`, `codex`, or `portable`), and prints host-compliant JSON on `stdout`. Setting `SECURITY_OPTIMIZE_DISABLE=1` bypasses all checks immediately with `{}` and exit code `0`.
-
-![secopt multi-CLI hook lifecycle diagram](docs/diagrams/hook-lifecycle.svg)
-
-### Anti-tamper Git gate (`secopt gate`)
-
-The gate calls `git diff` directly with argument slices (never through a shell), assigns a diff risk tier (`LOW`, `HIGH`, or `UNKNOWN`), scans changed files, and rejects newly added suppression pragmas with exit code `3`. Pass `--provenance-out` to save a JSON verdict.
-
-![secopt anti-tamper git gate diagram](docs/diagrams/gate-exit-flow.svg)
-
-### Safe auto-fix and hardened templates
-
-`secopt fix` runs in `--dry-run` mode by default and prints unified diffs before touching disk; `--apply` writes atomically (`temp -> fsync -> rename`). `secopt scaffold` renders nine embedded production templates (`//go:embed`) pre-validated against `internal/infra` with zero high or critical findings.
-
-![secopt autofix and scaffold diagram](docs/diagrams/fix-scaffold-flow.svg)
-
-## Rule coverage
-
-`secopt` includes 179 deterministic rules across language packs, cross-file correlation, infrastructure configs, Git tamper checks, and live probes.
-
-| Group | Count | Rule IDs | Scope |
-|---|---:|---|---|
-| Universal SAST | 30 | `SAST-001..030` | 25 rule definitions adapted from Anthropic `security-guidance` (`patterns.py`, Apache-2.0) plus SQLi, SSRF, path traversal, open redirect, and CORS |
-| Universal Crypto | 14 | `CRY-001..014` | 12 of 18 rule definitions mapped from `crypto_patterns.py` (Apache-2.0) plus weak KDF cost and missing server token pepper |
-| Secrets and supply chain | 10 | `SEC-001..010` | PEM keys, provider tokens, DB URIs, Shannon entropy, default admin hints, tracked binaries, `curl\|sh`, unpinned downloads, mutable Actions, unfrozen installs |
-| JS / TS / web frameworks | 12 | `JS-001..012` | Vue/Svelte/Angular raw HTML, prototype pollution, `localStorage` tokens, Express/NoSQL, ReDoS, Canvas OOM, WebAudio leaks, `fetch` timeouts, `esbuild.drop`, `.map` leaks, `robots.txt`/`404`/`admin`/GIF |
-| Go (native `go/ast`) | 8 | `GO-001..008` | Shell exec, SQL concat/Sprintf, `html/template` and `text/template`, `http.Server` timeouts, `tls.Config`, `math/rand`, timing compare, `unsafe.Pointer` and path join |
-| Python | 7 | `PY-001..007` | SSTI and `mark_safe`, Django debug/CSRF, FastAPI CORS, Zip Slip `extractall`, `mktemp`, raw SQLAlchemy |
-| Rust | 6 | `RS-001..006` | `unsafe` and transmute, shell `format!`, Reqwest TLS, SQLx injection, web handler `unwrap`, weak RNG |
-| PHP | 6 | `PHP-001..006` | `unserialize`, shell exec, LFI/RFI include, Blade/echo XSS, Laravel mass assignment and raw SQL, loose compare |
-| Java / Kotlin / Android | 6 | `JVM-001..006` | Unsafe deserialization, Runtime/JDBC, XXE, Spring CSRF/SpEL, TrustAll TLS, Android manifest and WebView |
-| C# / .NET | 5 | `NET-001..005` | `BinaryFormatter`, `SqlCommand`/`FromSqlRaw`, `Process.Start`, Razor `@Html.Raw`/CSRF, TLS callback |
-| Ruby / Rails | 5 | `RB-001..005` | `Marshal`/`YAML.load`/eval, command interpolation, `.html_safe`/`raw`, ActiveRecord SQLi, `permit!`/CSRF |
-| C / C++ | 5 | `CPP-001..005` | Unbounded buffer APIs, format strings, `system`/`popen`, `mktemp`/`tmpnam`, `malloc` overflow |
-| BaaS / DB | 8 | `DB-001..008` | PocketBase `realIP`/`trustedProxy`, SVG upload MIME, public `createRule`, atomic rate limit, sort indexes, array bounds, Supabase RLS, Prisma unsafe raw SQL |
-| Cross-file correlation | 6 | `XFILE-001..006` | Proxy IP trust mismatch, backend and UI default admin leak, admin cache and `/_/` exposure, CSP vs Turnstile/Access, SSG `[slug]` 404 trap, undocumented env secrets |
-| Infra and blueprint pitfalls | 32 | `INF-CAD-001..009`, `INF-NGX-001..004`, `INF-DOC-001..004`, `INF-SYS-001..005`, `INF-BP-001..010` | Caddy, Nginx, Dockerfile/Compose, Systemd, Cloudflared, backup scripts, and 10 production blueprint corrections |
-| Anti-tamper Git gate | 5 | `GATE-TMP-001..005` | Blocks newly added suppression pragmas and `.security-optimize.json` rule weakening |
-| Live verification | 14 | `LIVE-HTTP-001..009`, `LIVE-TLS-001..002`, `LIVE-DNS-001..003` | Security headers, server fingerprint, `/_/`, `/.env`, OG `CORP`, hotlink, `/admin`, HTTrack UA, TLS >= 1.2 and expiry, SPF, DMARC, pure-Go UDP CAA |
-
-*See [`NOTICE`](NOTICE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), and [`docs/license-audit.md`](docs/license-audit.md) for Apache-2.0 attribution and rule-by-rule classification of adapted rule identifiers.*
-
-Reference docs: [`rule-catalog.md`](skills/security-optimize/references/rule-catalog.md) · [`blueprint-pitfalls.md`](skills/security-optimize/references/blueprint-pitfalls.md) · [`anti-overengineering.md`](skills/security-optimize/references/anti-overengineering.md).
+| Tool | Primary strength | Network / Runtime | Where `secopt` wins | When to pair it |
+| --- | --- | --- | --- | --- |
+| **secopt** | Blocking pre-edit/pre-commit gate across 6 AI CLIs + Git hooks + 10 infra blueprint pitfalls | Offline, 1 static Go binary, 0 LLM tokens | Deterministic blocking across AI harnesses, zero setup, anti-tamper Git gate | Use as the inner-loop gate before heavier CI scanners |
+| **Opengrep / Semgrep** | Cross-function AST patterns and taint-style SAST | Local CLI (rules may fetch remotely) | Lower overhead in AI hooks, zero Python/external deps | Pair in CI for deep framework taint analysis |
+| **Betterleaks / Gitleaks** | High-recall secret detection across full git history | Local Go binary | Unified gate covering SAST, crypto, infra, and anti-tamper beyond secrets | Pair in CI for full git-history secret sweeps |
+| **Trivy** | Dependency CVEs (SCA), container images, SBOMs | Local CLI (downloads vuln DB) | Instant offline execution with zero DB downloads | Pair in CI for lockfile CVEs and container scanning |
+| **Anthropic `security-guidance`** | Claude Code plugin with edit warnings + LLM diff review | Claude Code + LLM tokens | Works across 6 AI CLIs + Git hooks, blocking, 0 LLM cost, offline | Pair in Claude Code for semantic LLM diff review |
 
 ## Quick start
 
-### Build from source
+### Option 1: Prebuilt binary (recommended, no Go or `gcc` needed)
+
+Download the archive for your OS/architecture (`linux`/`darwin`/`windows`, `amd64`/`arm64`) and `checksums.txt` from [GitHub Releases](https://github.com/lustresense/secopt/releases), then verify in constant time:
+
+```bash
+secopt verify-hash ./secopt --checksums ./checksums.txt
+```
+
+### Option 2: `go install`
+
+```bash
+go install github.com/lustresense/secopt/cmd/secopt@latest
+```
+
+### Option 3: Static build from source (Zero-CGO, no `gcc` required)
 
 ```bash
 git clone https://github.com/lustresense/secopt.git
 cd secopt
-
-./scripts/build.sh            # Linux / macOS (vet, test -race, cross-compile, checksums)
-# pwsh ./scripts/build.ps1    # Windows
-```
-
-The build writes static zero-CGO binaries into `bin/` (`secopt.exe`, `secopt-linux-amd64`, `secopt-darwin-arm64`) and `bin/checksums.txt`. Verify a binary in constant time before running it:
-
-```bash
-./bin/secopt-linux-amd64 verify-hash ./bin/secopt-linux-amd64 --checksums ./bin/checksums.txt
+./scripts/build.sh            # builds static ./bin/secopt (CGO_ENABLED=0)
+# ./scripts/build.sh --all    # cross-compiles all 6 OS/arch targets + checksums.txt
+# ./scripts/build.sh --test   # runs go vet + go test -race before building
 ```
 
 ### Common commands
 
+All flags are accepted before or after positional target paths.
+
 ```bash
-# Detect stack, scale, and anti-overengineering advice
-secopt calibrate .
+# Create a canonical starter .secopt.json in the current repo
+secopt init .
 
-# Run the full pipeline (flags work before or after the path)
+# Full pipeline (calibrate -> scan -> infra -> gate)
 secopt all .
+secopt all . --group-by-rule
 secopt all . --format sarif --out secopt.sarif
-secopt all . --format md --out AUDIT_REPORT.md
 
-# Preview and apply safe atomic fixes
-secopt fix . --dry-run
-secopt fix . --apply
+# Incremental adoption on legacy repos (suppresses historic findings; never suppresses tamper)
+secopt all . --write-baseline .secopt-baseline.json
+secopt all . --baseline .secopt-baseline.json
 
-# Generate hardened production configs
-secopt scaffold --type all --domain example.com --port 8090 --user appuser --out ./deploy
-
-# Run the anti-tamper Git gate (pre-commit or CI)
+# Anti-tamper Git gate (exit 3 on suppression pragmas or policy weakening)
 secopt gate . --staged --fail-on high --provenance-out provenance.json
 
-# Probe a live host over HTTP, TLS, and DNS
-secopt live https://example.com --expect-cf-access --media-path /media/sample.webp
+# 5 deterministic safe fixers (dry-run and backup-first by default)
+secopt fix . --dry-run
+secopt fix . --apply
+# Pass --allow-delete to permanently delete .map sourcemaps instead of moving to .secopt-backup/<ts>/
 
-# Inspect built-in rules
-secopt rules --lang go
-secopt rules --category blueprint --format md
+# Hardened infra templates (9 embedded templates, 10 blueprint corrections applied)
+secopt scaffold --type all --domain example.com --port 8090 --user appuser --out ./deploy
+
+# Live HTTP/TLS/DNS probe (SSRF-guarded by default)
+secopt live https://example.com --confirm-target
+# Local staging target (explicitly opt into loopback/private/link-local IPs):
+secopt live http://127.0.0.1:8080 --allow-private --skip-dns
 ```
 
-## Subcommands
+## CLI Subcommands (13)
 
-| Command | Purpose |
-|---|---|
-| `secopt calibrate [path]` | Detect languages, frameworks, infra stacks, monorepo modules, scale, and anti-overengineering advice (`--write-config`) |
-| `secopt scan [path]` | Run calibrated SAST, crypto, secrets, BaaS/DB, and cross-file analysis (`--changed-only`, `--lang`, `--only`) |
-| `secopt infra [path]` | Audit Caddyfile, Nginx, Docker/Compose, Systemd, Cloudflared, backup scripts, and 10 blueprint pitfalls |
-| `secopt gate [path]` | Run Git diff risk classification and anti-tamper suppression checks (`--base`, `--staged`, `--provenance-out`) |
-| `secopt live <url>` | Probe live HTTP headers, dotfiles, `/_/`, OG `CORP`, hotlink rules, `/admin`, TLS >= 1.2, and DNS SPF/DMARC/CAA |
-| `secopt fix [path]` | Deterministic safe auto-fixer (`--dry-run` default, `--apply`, `--only`) |
-| `secopt scaffold` | Render embedded hardened templates (`caddy`, `nginx`, `systemd`, `cloudflared`, `pb-env`, `pb-migration`, `robots`, `backup`, `docker`, `all`) |
-| `secopt verify-hash <file>` | Constant-time SHA-256 verification (`--sha256`, `--checksums`) |
-| `secopt hook` | Multi-CLI lifecycle hook handler (`--event pre\|post\|stop`, `--host auto\|agy\|claude\|gemini\|codex\|portable\|git`, `--block-on`) |
-| `secopt rules` | List and filter built-in rules (`--lang`, `--category`, `--search`, `--format text\|json\|md`) |
-| `secopt all [path]` | Run `calibrate -> scan -> infra -> gate` plus optional `--live <url>` in one report |
-| `secopt version` | Print `secopt` version, Go toolchain, and OS/arch |
+| Subcommand | Purpose | Key Flags |
+| --- | --- | --- |
+| `secopt all [path]` | Full pipeline: `calibrate -> scan -> infra -> gate` (if Git repo) + optional `--live <url>` | `--format`, `--out`, `--fail-on`, `--group-by-rule`, `--baseline`, `--write-baseline` |
+| `secopt scan [path]` | Calibrated polyglot SAST, crypto, secrets, BaaS/DB, and cross-file correlation | `--changed-only`, `--lang <csv>`, `--only <rule-ids>` |
+| `secopt hook` | Universal AI CLI and Git lifecycle hook handler reading stdin JSON | `--event <pre\|post\|stop>`, `--host <auto\|agy\|claude\|gemini\|codex\|portable\|git>`, `--block-on <critical\|high>` |
+| `secopt gate [path]` | Non-circular Git diff risk classifier, anti-tamper blocker, and changed-file scan | `--base <ref>`, `--staged`, `--provenance-out <file>` |
+| `secopt infra [path]` | Audits Caddyfile, Nginx, Docker/Compose, systemd, Cloudflared, backup scripts, and 10 blueprint pitfalls | `--format`, `--out`, `--fail-on` |
+| `secopt rules` | Lists and filters all 179 built-in deterministic rules | `--lang`, `--category`, `--search`, `--format text\|json\|md` |
+| `secopt version` | Prints version, brand, Go toolchain, and OS/arch (`-v` / `--version` aliases) | None |
+| `secopt init [path]` | Writes a canonical starter `.secopt.json` atomically (refuses overwrite unless `--force`) | `--force` |
+| `secopt calibrate [path]` | Detects languages, frameworks, infra stacks, monorepo modules, scale, and active rule packs | `--write-config` |
+| `secopt fix [path]` | Runs 5 deterministic safe fixers with unified diff previews | `--dry-run`, `--apply`, `--allow-delete`, `--only <csv>` |
+| `secopt scaffold` | Renders 9 embedded hardened templates passing `internal/infra` with 0 findings | `--type <caddy\|nginx\|systemd\|cloudflared\|pb-env\|pb-migration\|robots\|backup\|docker\|all>`, `--domain`, `--port`, `--user`, `--out`, `--force` |
+| `secopt live <url>` | Probes HTTP security headers, OG `CORP`, hotlink, admin route, TLS >= 1.2, and DNS SPF/DMARC/CAA | `--allow-private`, `--confirm-target`, `--skip-dns`, `--skip-health`, `--strict-waf`, `--dns-server` |
+| `secopt verify-hash <file>` | Constant-time SHA-256 verification against a digest or `checksums.txt` | `--sha256 <hex>`, `--checksums <path>` |
 
-## Exit codes
+See [`docs/cli-reference.md`](docs/cli-reference.md) for the complete flag matrix, global flags, and exit codes (`0` pass, `1` findings >= `--fail-on`, `2` operational/SSRF error, `3` anti-tamper failure).
 
-| Code | Meaning |
-|---:|---|
-| `0` | Clean pass (no finding at or above `--fail-on`, default `high`, and no tamper) |
-| `1` | Security findings meet or exceed the `--fail-on` threshold |
-| `2` | Operational error (invalid CLI flags, config, path, or unreachable live target) |
-| `3` | Anti-tamper gate failure (new suppression pragma added in Git diff) |
+## Architecture Overview
 
-## Multi-CLI installation
+`secopt` runs as a single static Go 1.24 binary (`cmd/secopt`, `CGO_ENABLED=0`) backed by 13 zero-dependency internal packages and 179 built-in rules (128 code/SAST/crypto/secrets/language/cross-file rules, 32 infra/blueprint rules, and 19 livecheck/gate rules).
 
-Use `scripts/install.sh` on Linux/macOS or `scripts/install.ps1` on Windows (universal agent instructions live in [`AGENTS.md`](AGENTS.md)):
+<p align="center">
+  <img src="docs/diagrams/architecture-v0.1.svg" alt="Secopt v0.1.0 architecture overview" width="100%" />
+</p>
+
+Read the full package map and self-security invariants in [`docs/architecture.md`](docs/architecture.md).
+
+## How the Pipeline Works
+
+`secopt all [path]` chains calibration, parallel rule scanning (bounded worker pool with stateful multiline comment and Python docstring stripping), infrastructure auditing, and Git diff gating into a single deterministic pass with optional baseline filtering and SARIF 2.1.0 output.
+
+<p align="center">
+  <img src="docs/diagrams/pipeline-flow.svg" alt="secopt all pipeline flow" width="100%" />
+</p>
+
+## AI CLI Hooks & Git Pre-Commit
+
+`secopt hook` normalizes stdin JSON across AI coding harnesses and Git hooks, enforces a 24-hour deduplication cache (`UserCacheDir()/secopt/hook-state.json` with exclusive lockfile and symlink refusal), and blocks unsafe edits before they land.
+
+<p align="center">
+  <img src="docs/diagrams/hook-lifecycle.svg" alt="secopt hook lifecycle across AI CLIs" width="100%" />
+</p>
+
+Key hook environment controls:
+
+- `SECOPT_DISABLE=1` disables `secopt hook` immediately (outputs `{}`, logs a warning to `stderr`, exits `0`). Legacy `SECURITY_OPTIMIZE_DISABLE=1` is also accepted.
+- `SECOPT_HOOK_MODE=ask` switches Antigravity `PreToolUse` from default `"deny"` (on `critical` + `high`-confidence findings) to `"ask"`.
+- `SECOPT_HOOK_BLOCK=1` forces Antigravity `PreToolUse` to `"deny"` on any blocking finding.
+- `SECOPT_HOST=agy|claude|gemini|codex|portable|git` overrides stdin host auto-detection.
+
+## Anti-Tamper Git Gate
+
+`secopt gate` runs a shell-free `git diff` risk classifier alongside anti-tamper checks (`GATE-TMP-001..005`), including semantic JSON config policy comparison (`GATE-TMP-005`) and agent instruction file scans (`AGENTS.md`, `SKILL.md`, `CLAUDE.md`, `.cursorrules`, `GEMINI.md`). Tamper findings exit with code `3` and are **never** suppressed by `--baseline`.
+
+<p align="center">
+  <img src="docs/diagrams/gate-exit-flow.svg" alt="secopt gate exit code flow" width="100%" />
+</p>
+
+## Deterministic Autofix (`secopt fix`)
+
+`secopt fix` provides 5 deterministic safe fixers (dry-run by default):
+
+1. `FIX-ROBOTS`: `robots.txt` admin/internal and AI crawler hardening
+2. `FIX-GITIGNORE`: `.gitignore` secret and binary coverage
+3. `FIX-ESBUILD-DROP`: `esbuild.drop` injection for simple Astro/Vite configs (skips complex configs safely and writes `.bak`)
+4. `FIX-SOURCEMAP-CLEAN`: `.map` source-map backup-move into `.secopt-backup/<timestamp>/` (pass `--allow-delete` for permanent removal)
+5. `FIX-ADMIN-HINT`: Admin UI default password hint removal
+
+## Configuration (`.secopt.json`)
+
+Canonical config files are merged in order: `~/.config/secopt/config.json` (`%APPDATA%\secopt\config.json` on Windows), `<repo>/.secopt.json`, and `<repo>/.secopt.local.json`. Legacy `.security-optimize*.json` paths remain supported with a deprecation notice on `stderr`.
+
+- Unknown keys are rejected strictly (`DisallowUnknownFields`).
+- Symlinked config files are skipped automatically (and rejected if passed via `--config`).
+- Weakening policy in a Git diff (`disable_rules`, widened `ignore_paths`, lowered `severity_overrides`, or weakened `fail_on`) triggers `GATE-TMP-005` (exit `3`).
+
+See [`docs/configuration.md`](docs/configuration.md) for the full schema and RE2 custom rule syntax.
+
+## Multi-CLI Install & Uninstall (9 Targets)
+
+Supported targets across the installer and CI action are: `agy`, `claude`, `gemini`, `codex`, `opencode`, `cursor`, `git-hook`, `path`, and `action.yml` (GitHub Actions).
 
 ```bash
+# Preview and install across AI CLIs / Git hooks / PATH
 ./scripts/install.sh --target all --dry-run
-./scripts/install.sh --target agy
-./scripts/install.sh --target claude
+./scripts/install.sh --target all
+./scripts/install.sh --target cursor --repo /path/to/repo
 ./scripts/install.sh --target git-hook --repo /path/to/repo
+
+# Uninstall cleanly
+./scripts/install.sh --target all --uninstall
+./scripts/install.sh --target cursor --repo /path/to/repo --uninstall
+# Windows: scripts\install.ps1 -Target all -Uninstall
 ```
 
-Supported targets: `agy`, `claude`, `gemini`, `codex`, `opencode`, `cursor`, `git-hook`, `path`, `all`.
+`--target all` installs or uninstalls `agy`, `claude`, `gemini`, `codex`, `opencode`, and `path`. Repo-scoped targets `cursor` and `git-hook` require `--repo <path>`. See [`docs/multi-cli-integration.md`](docs/multi-cli-integration.md) for host-specific details.
 
-## Configuration
+## GitHub Actions (SARIF Code Scanning)
 
-`secopt` merges JSON config files in order and skips symlinks via `os.Lstat`:
+`action.yml` downloads the matching release archive, verifies SHA-256 against `checksums.txt`, runs `secopt`, and writes a `SARIF 2.1.0` report when `sarif-file` is set.
 
-1. Built-in defaults
-2. `~/.config/security-optimize/config.json` (or `%APPDATA%\security-optimize\config.json` on Windows)
-3. `<repo>/.security-optimize.json`
-4. `<repo>/.security-optimize.local.json`
+```yaml
+name: secopt
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
 
-Supported keys: `fail_on`, `include_tests`, `max_file_bytes`, `ignore_paths`, `disable_rules`, `severity_overrides`, `force_languages`, and linear-time RE2 `custom_rules`.
+jobs:
+  security-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: ./action.yml
+        with:
+          args: "all ."
+          fail-on: "high"
+          sarif-file: "secopt.sarif"
+      - if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: secopt.sarif
+```
 
-## Design invariants
+## Stability, Versioning & Verification Status
 
-- `git` runs only through explicit argument slices (`exec.CommandContext(ctx, "git", args...)`), never through a shell.
-- `walker.SafeJoin` enforces root path containment and checks symlinks before reading or writing.
-- `livecheck` keeps `InsecureSkipVerify: false` and `MinVersion: tls.VersionTLS12` on every TLS connection.
-- SHA-256 checks use `crypto/subtle.ConstantTimeCompare`.
-- `autofix`, `scaffold`, `gate`, and `hook` state writes go through `temp file -> fsync -> close -> rename`.
-- All built-in and custom regexes compile under Go RE2 for linear-time matching with no ReDoS backtracking.
+- Pre-1.0 release (`v0.1.0`, `Y=1`): `14/14` Go packages pass `go test -race` with `76.8%` statement coverage on Linux (`linux/amd64`).
+- Empirical OSS benchmarks: measured on `linux/amd64` against `pallets/flask` (`1.44 s`, `0 / 2` Crit/High), `pocketbase/pocketbase` (`6.18 s`, `2 / 17` Crit/High), and `honojs/hono` (`3.45 s`, `0 / 8` Crit/High). See [`BENCHMARK.md`](BENCHMARK.md) for before/after breakdowns.
+- Verification disclosures: the score progression (`44 -> 78 -> 90 -> 100/100`) is an **internal audit claim not yet validated on a live external web deployment**. Native Windows and macOS runtime runs await GitHub Actions CI verification.
+- Versioning policy: per [`VERSIONING.md`](VERSIONING.md), `secopt` uses strict `X.Y.Z` semantic versioning. Major version **`1.0.0` (`X`) is reserved for the maintainer (`lustresense`)**; contributors and AI coding agents must not increment `X`.
 
-## Documentation
+## Origin, Status & Safety Notice
 
-- Architecture & invariants: [`docs/architecture.md`](docs/architecture.md)
-- CLI commands, flags & exit codes: [`docs/cli-reference.md`](docs/cli-reference.md)
-- Configuration schema & custom RE2 rules: [`docs/configuration.md`](docs/configuration.md)
-- Multi-CLI, Git hooks & CI setup: [`docs/multi-cli-integration.md`](docs/multi-cli-integration.md)
-- Universal agent instructions: [`AGENTS.md`](AGENTS.md)
-- Governance: [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`VERSIONING.md`](VERSIONING.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`SUPPORT.md`](SUPPORT.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+`secopt` is an offline, deterministic Go implementation (Go 1.24 stdlib only, zero external `go.mod` dependencies, zero Python, zero LLM calls). It sends no telemetry or source code over the network and contains no prompt-injection or jailbreak payloads. Active HTTP probing of sensitive paths (`/_/`, `/.env`, `/.git/HEAD`) in `secopt live` requires explicit `--confirm-target` opt-in, and non-public IP targets are blocked by SSRF dial controls unless `--allow-private` is passed.
 
-## License
+## Visual Identity & Brand Guidelines
 
-Licensed under the **Apache License, Version 2.0** — Copyright 2026 [Lustresense](https://lustresense.me).
+The `secopt` visual identity (`visual-style/` and `assets/`) is **official and locked**. See [`visual-style/README.md`](visual-style/README.md) and [`visual-style/visual-style.md`](visual-style/visual-style.md) for the approved navy/cyan palette tokens, typography, and diagram grammar. Contributors and AI coding agents may not alter brand assets, logo geometry, or files inside `visual-style/` without explicit `@lustresense` approval.
 
-See [`LICENSE`](LICENSE), [`NOTICE`](NOTICE) (mandatory attribution on redistribution and derivative works), and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+## License & Attribution (Apache-2.0 + NOTICE)
+
+Licensed under the [Apache License, Version 2.0](LICENSE). Copyright 2026 Lustresense (`https://lustresense.me`).
+
+Per [`NOTICE`](NOTICE) and Section 4(d) of Apache-2.0, any redistribution or derivative work must retain the `NOTICE` file. `secopt` adapts rule identifiers (`LegacyAlias`) and definitions for `SAST-001..SAST-025` and `CRY-001..CRY-012` from Anthropic's `claude-plugins-official` (`security-guidance` plugin, Apache-2.0). All Go RE2 matchers, two-stage window checks, and engine logic were reimplemented from scratch in Go stdlib with no Python source code copied verbatim. See [`docs/license-audit.md`](docs/license-audit.md) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full details.
+
+## Documentation & Benchmarks
+
+- [`BENCHMARK.md`](BENCHMARK.md): Empirical scan benchmarks on `pocketbase/pocketbase`, `pallets/flask`, and `honojs/hono`
+- [`VERSIONING.md`](VERSIONING.md): Strict `X.Y.Z` semantic versioning policy and single-source-of-truth checklist
+- [`docs/architecture.md`](docs/architecture.md) | [`docs/cli-reference.md`](docs/cli-reference.md) | [`docs/configuration.md`](docs/configuration.md) | [`docs/multi-cli-integration.md`](docs/multi-cli-integration.md)
+- [`docs/indonesia-pdp-guide.md`](docs/indonesia-pdp-guide.md): Practical UU 27/2022 PDP and PP 33/2026 technical hygiene checklist
+- [`docs/license-audit.md`](docs/license-audit.md) | [`NOTICE`](NOTICE) | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)

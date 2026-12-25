@@ -15,5 +15,5 @@ Always enforce deterministic, zero-LLM security verification via the `secopt` Go
    - Never apply `Cache-Control: immutable` to unhashed `/media/*`.
    - Always back up BOTH `data.db` (`.backup`) AND `pb_data/storage/`.
    - Never restrict CAA solely to `digicert.com` when using Cloudflare Universal SSL.
-4. **Anti-Tamper Mandate:** NEVER add suppression pragmas (`nosemgrep`, `eslint-disable`, `trivy:ignore`, `#nosec`, `@ts-nocheck`, `secopt:ignore`) or weaken `.security-optimize.json` to silence findings (blocked with exit code `3`).
+4. **Anti-Tamper Mandate:** NEVER add suppression pragmas (`nosemgrep`, `eslint-disable`, `trivy:ignore`, `#nosec`, `@ts-nocheck`, `secopt:ignore`) or weaken `.secopt.json` or `.security-optimize.json` to silence findings (blocked with exit code `3`).
 5. **Pre-completion gate:** Run `secopt gate <repo>` (must exit `0`), and `secopt live <url>` when verifying a deployed domain.

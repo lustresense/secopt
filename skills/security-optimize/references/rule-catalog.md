@@ -1,4 +1,4 @@
-# Complete Rule Catalog — `Secopt - Security Optimizer` v0.0.1
+# Complete Rule Catalog: `Secopt - Security Optimizer` v0.1.0
 
 Generated directly from `secopt rules --format md` (zero external deps, 100% deterministic Go).
 
@@ -35,7 +35,7 @@ Generated directly from `secopt rules --format md` (zero external deps, 100% det
 | `GATE-TMP-002` | `` | tamper | critical | universal | Anti-tamper: SCA/IaC ignore directive added |
 | `GATE-TMP-003` | `` | tamper | critical | universal | Anti-tamper: JS/TS lint/type suppression added |
 | `GATE-TMP-004` | `` | tamper | critical | universal | Anti-tamper: SAST/unsafe suppression added |
-| `GATE-TMP-005` | `` | tamper | critical | universal | Anti-tamper: security rules disabled in .security-optimize.json |
+| `GATE-TMP-005` | `` | tamper | critical | universal | Anti-tamper: security rules weakened in .secopt.json / .security-optimize.json |
 | `GO-001` | `` | sast | high | go | Go AST: shell command execution with dynamic arg |
 | `GO-002` | `` | sast | high | go | Go AST: SQL query string concatenation/Sprintf |
 | `GO-003` | `` | sast | high | go | Go AST: unsafe html/template type cast or text/template HTML |

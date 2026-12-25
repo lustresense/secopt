@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brand Guideline | secopt</title>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-950:#0B1220;--navy-900:#0F1829;--surface:#142038;--line:#22324D;--line-strong:#3B5275;--connector:#647D9E;
+  --cyan-200:#B8F1FA;--cyan-300:#7FDDF0;--cyan-400:#45C4E0;--blue-700:#1F5E9E;--text:#E6F0F7;--muted:#93A8C4;
+  --success:#3ED6A0;--warning:#EAB668;--danger:#E87A83;
+  --head:'Funnel Sans',sans-serif;--body:'Hanken Grotesk',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy-950);color:var(--text);font:400 16px/1.6 var(--body)}
+main{max-width:1040px;margin:auto;padding:24px 16px 48px;display:grid;gap:24px}
+section,header{background:var(--navy-900);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,40px);min-width:0}
+header{display:flex;gap:32px;align-items:center;flex-wrap:wrap;background:var(--navy-900) repeating-linear-gradient(45deg,transparent 0 11px,rgba(127,221,240,.025) 11px 12px)}
+.logo-frame{width:112px;height:112px;border-radius:16px;overflow:hidden;border:1px solid var(--line-strong);background:var(--navy-950);flex:0 0 auto}
+.logo-frame img{display:block;width:100%;height:100%;object-fit:cover}
+h1{font:700 clamp(32px,6vw,48px)/1.1 var(--head);letter-spacing:-0.02em}
+h2{font:700 24px/1.3 var(--head);margin-bottom:20px;letter-spacing:-0.01em}
+h3{font:600 18px/1.35 var(--head)}
+p{max-width:70ch}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:14px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:start}
+.two{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:center}
+svg{display:block;max-width:100%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.sw{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+.sw i{display:block;height:68px;border-bottom:1px solid var(--line)}
+.sw p{padding:10px 12px;line-height:1.4}
+.sw .role{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.ratio{display:flex;height:40px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;margin:24px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font:600 13px var(--head);color:var(--muted)}
+.tag-pass{color:var(--success);font-weight:600}
+.tag-warn{color:var(--warning);font-weight:600}
+.tag-fail{color:var(--danger);font-weight:600}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.btn{font:700 15px var(--head);padding:12px 24px;border:0;cursor:pointer;transition:background .15s,border-color .15s}
+.primary{background:var(--cyan-400);color:var(--navy-950);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.secondary{background:none;color:var(--cyan-300);border:2px solid var(--line-strong);border-radius:8px}
+.primary:hover{background:var(--cyan-300)}
+.secondary:hover{border-color:var(--cyan-400)}
+.primary:focus-visible{outline:2px solid var(--navy-950);outline-offset:-5px}
+.secondary:focus-visible,input:focus-visible{outline:2px solid var(--cyan-200);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:500;color:var(--text)}
+input{width:100%;margin-top:6px;padding:12px;background:var(--navy-950);color:var(--text);border:1px solid var(--line-strong);border-radius:8px;font:400 15px var(--body)}
+.badge{display:inline-block;padding:2px 12px;border-radius:99px;font:600 13px/1.6 var(--body);color:var(--navy-950)}
+.lbl{fill:var(--muted);font:500 22px var(--body)}
+.lead{stroke:var(--connector);stroke-width:2;stroke-dasharray:6 6;fill:none}
+.n{fill:var(--text);font:600 15px var(--head);text-anchor:middle;dominant-baseline:middle}
+.n-sub{fill:var(--muted);font:500 13px var(--body);text-anchor:middle;dominant-baseline:middle}
+.box{background:var(--cyan-400);height:56px;width:56px}
+.cols{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-bottom:12px}
+.cols i{height:72px;background:rgba(100,125,158,.14);border:1px solid var(--line-strong);border-radius:4px}
+.dont{text-align:center;overflow:hidden}
+.dont svg{margin:0 auto 20px}
+.banner-preview{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin-top:16px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8F1FA"/><stop offset=".45" stop-color="#45C4E0"/><stop offset="1" stop-color="#1F5E9E"/></linearGradient>
+<linearGradient id="tube" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2496C4"/><stop offset=".3" stop-color="#B8F1FA"/><stop offset=".55" stop-color="#45C4E0"/><stop offset="1" stop-color="#1F5E9E"/></linearGradient>
+<path id="shield" fill="url(#bevel)" fill-rule="evenodd" d="M486 578H538C540 612 578 628 648 626V692C648 780 590 838 512 884C434 838 376 780 376 692V626C446 628 484 612 486 578ZM512 626C532 654 570 669 606 668V695C606 756 570 800 512 838C454 800 418 756 418 695V668C454 669 492 654 512 626Z"/>
+<g id="mark">
+<rect x="486" y="170" width="52" height="410" fill="url(#tube)"/>
+<path fill="url(#bevel)" d="M538 210H566V192H632V226H608V246H584V264H608V284H632V318H566V298H538Z"/>
+<g fill="url(#tube)"><rect x="476" y="140" width="72" height="35" rx="12"/><rect x="476" y="337" width="72" height="33" rx="10"/><rect x="476" y="548" width="72" height="33" rx="10"/></g>
+<use href="#shield"/>
+</g>
+</defs>
+</svg>
+
+<main>
+<header>
+  <div class="logo-frame">
+    <img src="../assets/secopt-logo.png" width="112" height="112" fetchpriority="high" alt="Master logo kunci perisai secopt">
+  </div>
+  <div>
+    <h1>secopt</h1>
+    <p class="muted">Security Optimizer by Lustresense. Kunci untuk akses, perisai untuk perlindungan.</p>
+    <p class="muted" style="font-size:13px;margin-top:6px">Resmi &amp; Terkunci — Palet tenang matte, tipografi Funnel Sans &amp; Hanken Grotesk.</p>
+  </div>
+</header>
+
+<section>
+  <h2>Aset Master &amp; Anatomi Logo</h2>
+  <p class="muted">Aset kanonis: <span class="mono">secopt-logo.png</span> (1024×1024 semi-3D), <span class="mono">secopt-banner.png</span> (1493×640 minimalist 3D logo-only), dan <span class="mono">secopt-favicon.svg</span> (perisai saja untuk &lt;48px).</p>
+  <img class="banner-preview" src="../assets/secopt-banner.png" width="1493" height="640" alt="Hero banner minimalist secopt">
+  <svg width="100%" viewBox="80 100 840 810" style="max-height:540px;margin-top:24px" role="img" aria-label="Diagram anatomi logo">
+    <use href="#mark"/>
+    <path class="lead" d="M470 158H300M638 255H720M470 354H300M545 460H720M370 720H300"/>
+    <g class="lbl" text-anchor="end"><text x="290" y="166">Kepala</text><text x="290" y="362">Cincin pemisah</text><text x="290" y="728">Perisai berongga</text></g>
+    <g class="lbl"><text x="728" y="263">Gigi berundak</text><text x="728" y="468">Batang silinder</text></g>
+  </svg>
+</section>
+
+<section>
+  <h2>Ruang Kosong dan Ukuran Minimum</h2>
+  <div class="two">
+    <svg width="100%" viewBox="290 56 444 912" style="max-height:440px" role="img" aria-label="Clear space sebesar X di semua sisi">
+      <rect x="304" y="68" width="416" height="888" fill="none" stroke="#3B5275" stroke-width="3" stroke-dasharray="10 8"/>
+      <g fill="rgba(100,125,158,.18)" stroke="#647D9E"><path d="M476 68h72v72h-72zM476 884h72v72h-72zM304 656h72v72h-72zM648 656h72v72h-72z"/></g>
+      <g fill="#E6F0F7" font-family="Funnel Sans,sans-serif" font-size="28" text-anchor="middle"><text x="512" y="114">X</text><text x="512" y="930">X</text><text x="340" y="702">X</text><text x="684" y="702">X</text></g>
+      <use href="#mark"/>
+    </svg>
+    <div>
+      <p><strong>X</strong> = lebar cincin. Tidak ada elemen lain di dalam garis putus-putus. Gunakan <span class="mono">secopt-favicon.svg</span> untuk ukuran di bawah 48 px.</p>
+      <div class="row" style="margin-top:24px">
+        <figure><svg height="96" width="39" viewBox="354 120 316 784"><use href="#mark"/></svg><figcaption class="muted" style="font-size:13px">96 px</figcaption></figure>
+        <figure><svg height="48" width="20" viewBox="354 120 316 784"><use href="#mark"/></svg><figcaption class="muted" style="font-size:13px">48 px (min)</figcaption></figure>
+        <figure><svg height="32" width="30" viewBox="370 576 284 314"><use href="#shield"/></svg><figcaption class="muted" style="font-size:13px">&lt;48 px</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Warna (Calm Anti-Slop Palette)</h2>
+  <div class="grid">
+    <div class="sw"><i style="background:#0B1220"></i><p><strong>Navy 950</strong><br><span class="mono">#0B1220</span><span class="role">Kanvas matte utama</span></p></div>
+    <div class="sw"><i style="background:#0F1829"></i><p><strong>Navy 900</strong><br><span class="mono">#0F1829</span><span class="role">Panel &amp; section</span></p></div>
+    <div class="sw"><i style="background:#142038"></i><p><strong>Surface</strong><br><span class="mono">#142038</span><span class="role">Kartu &amp; node</span></p></div>
+    <div class="sw"><i style="background:#22324D"></i><p><strong>Line</strong><br><span class="mono">#22324D</span><span class="role">Garis hairline</span></p></div>
+    <div class="sw"><i style="background:#3B5275"></i><p><strong>Line strong</strong><br><span class="mono">#3B5275</span><span class="role">Border proses</span></p></div>
+    <div class="sw"><i style="background:#647D9E"></i><p><strong>Connector</strong><br><span class="mono">#647D9E</span><span class="role">Panah diagram</span></p></div>
+    <div class="sw"><i style="background:#1F5E9E"></i><p><strong>Blue 700</strong><br><span class="mono">#1F5E9E</span><span class="role">Bevel logo saja</span></p></div>
+    <div class="sw"><i style="background:#45C4E0"></i><p><strong>Cyan 400</strong><br><span class="mono">#45C4E0</span><span class="role">Aksen hemat</span></p></div>
+    <div class="sw"><i style="background:#7FDDF0"></i><p><strong>Cyan 300</strong><br><span class="mono">#7FDDF0</span><span class="role">Hover / sekunder</span></p></div>
+    <div class="sw"><i style="background:#B8F1FA"></i><p><strong>Cyan 200</strong><br><span class="mono">#B8F1FA</span><span class="role">Highlight / fokus</span></p></div>
+    <div class="sw"><i style="background:#E6F0F7"></i><p><strong>Text</strong><br><span class="mono">#E6F0F7</span><span class="role">Teks utama</span></p></div>
+    <div class="sw"><i style="background:#93A8C4"></i><p><strong>Muted</strong><br><span class="mono">#93A8C4</span><span class="role">Teks sekunder</span></p></div>
+    <div class="sw"><i style="background:#3ED6A0"></i><p><strong>Success</strong><br><span class="mono">#3ED6A0</span><span class="role">Aktif / lolos</span></p></div>
+    <div class="sw"><i style="background:#EAB668"></i><p><strong>Warning</strong><br><span class="mono">#EAB668</span><span class="role">Perlu dicek</span></p></div>
+    <div class="sw"><i style="background:#E87A83"></i><p><strong>Danger</strong><br><span class="mono">#E87A83</span><span class="role">Ditolak / gagal</span></p></div>
+  </div>
+  <div class="ratio"><span style="width:70%;background:#0B1220"></span><span style="width:20%;background:#3B5275"></span><span style="width:10%;background:#45C4E0"></span></div>
+  <p class="muted" style="font-size:13px">70% navy matte, 20% surface/struktur/teks, 10% cyan (dosis aksen tunggal).</p>
+  <table>
+    <thead><tr><th>Kombinasi</th><th>Rasio (contrast-check.py)</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Text (<span class="mono">#E6F0F7</span>) di Navy 950 (<span class="mono">#0B1220</span>)</td><td class="mono">16.20:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Text (<span class="mono">#E6F0F7</span>) di Navy 900 (<span class="mono">#0F1829</span>)</td><td class="mono">15.36:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Text (<span class="mono">#E6F0F7</span>) di Surface (<span class="mono">#142038</span>)</td><td class="mono">14.05:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Cyan 200 (<span class="mono">#B8F1FA</span>) di Navy 950 (<span class="mono">#0B1220</span>)</td><td class="mono">15.16:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Cyan 300 (<span class="mono">#7FDDF0</span>) di Navy 950 (<span class="mono">#0B1220</span>)</td><td class="mono">12.04:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Navy 950 (<span class="mono">#0B1220</span>) di Warning (<span class="mono">#EAB668</span>)</td><td class="mono">10.15:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Navy 950 (<span class="mono">#0B1220</span>) di Success (<span class="mono">#3ED6A0</span>)</td><td class="mono">10.10:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Navy 950 (<span class="mono">#0B1220</span>) di Cyan 400 (<span class="mono">#45C4E0</span>)</td><td class="mono">9.12:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Cyan 400 (<span class="mono">#45C4E0</span>) di Surface (<span class="mono">#142038</span>)</td><td class="mono">7.91:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Muted (<span class="mono">#93A8C4</span>) di Navy 950 (<span class="mono">#0B1220</span>)</td><td class="mono">7.70:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Navy 950 (<span class="mono">#0B1220</span>) di Danger (<span class="mono">#E87A83</span>)</td><td class="mono">6.72:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Muted (<span class="mono">#93A8C4</span>) di Surface (<span class="mono">#142038</span>)</td><td class="mono">6.68:1</td><td class="tag-pass">Aman (PASS)</td></tr>
+      <tr><td>Connector (<span class="mono">#647D9E</span>) di Navy 950 (<span class="mono">#0B1220</span>)</td><td class="mono">4.43:1</td><td class="tag-warn">Garis diagram saja</td></tr>
+      <tr><td>Blue 700 (<span class="mono">#1F5E9E</span>) di Navy 950 (<span class="mono">#0B1220</span>)</td><td class="mono">2.81:1</td><td class="tag-warn">Bevel logo saja</td></tr>
+      <tr><td>Putih (<span class="mono">#FFFFFF</span>) di Cyan 400 (<span class="mono">#45C4E0</span>)</td><td class="mono">2.05:1</td><td class="tag-fail">Dilarang</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Tipografi</h2>
+  <h1>Display 48 Funnel Sans (700)</h1>
+  <h2 style="margin:12px 0">Judul bagian 24 Funnel Sans (600–700)</h2>
+  <p>Body 16, <strong>Hanken Grotesk</strong> (400/500/600). Kalimat pendek, jelas, dan tenang tanpa jargon berlebih.</p>
+  <p class="mono" style="margin:12px 0">secopt scan --staged --fail-on high (IBM Plex Mono 400)</p>
+  <p class="muted" style="font-size:13px">Caption 13 Hanken Grotesk untuk keterangan dan label sekunder.</p>
+</section>
+
+<section>
+  <h2>Bentuk, Jarak, dan Cahaya</h2>
+  <div class="grid">
+    <div><div class="box" style="border-radius:8px"></div><p style="font-size:14px;margin-top:8px">Radius 8, kontrol</p></div>
+    <div><div class="box" style="border-radius:12px"></div><p style="font-size:14px;margin-top:8px">Radius 12, card</p></div>
+    <div><div class="box" style="border-radius:24px"></div><p style="font-size:14px;margin-top:8px">Radius 24, panel</p></div>
+    <div><div class="box primary"></div><p style="font-size:14px;margin-top:8px">Chamfer 10, CTA utama</p></div>
+    <div><div class="box" style="border-radius:8px;background:linear-gradient(135deg,#B8F1FA,#45C4E0 45%,#1F5E9E)"></div><p style="font-size:14px;margin-top:8px">Bevel 135° (logo)</p></div>
+  </div>
+  <div class="row" style="margin-top:32px;font-size:13px;color:var(--muted)">
+    <div><div class="box" style="width:4px;height:40px"></div>4</div><div><div class="box" style="width:8px;height:40px"></div>8</div>
+    <div><div class="box" style="width:16px;height:40px"></div>16</div><div><div class="box" style="width:24px;height:40px"></div>24</div>
+    <div><div class="box" style="width:32px;height:40px"></div>32</div><div><div class="box" style="width:48px;height:40px"></div>48</div>
+  </div>
+</section>
+
+<section>
+  <h2>Grid 12 Kolom</h2>
+  <div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="muted" style="font-size:14px">Lebar maks 1200 px, gutter 24 px. Di mobile jadi 4 kolom, gutter 16 px.</p>
+</section>
+
+<section>
+  <h2>Komponen</h2>
+  <div class="two">
+    <div class="card">
+      <label for="demo-email">Email<input id="demo-email" type="email" placeholder="email@example.com"></label>
+      <div class="row" style="margin-top:16px"><button type="button" class="btn primary">Masuk</button><button type="button" class="btn secondary">Buat akun</button></div>
+    </div>
+    <div class="card">
+      <svg width="36" viewBox="370 576 284 314" aria-hidden="true"><use href="#shield"/></svg>
+      <h3 style="margin-top:12px">Akun terlindungi</h3>
+      <p class="muted" style="font-size:14px;margin-top:4px">Verifikasi dua langkah aktif.</p>
+      <div class="row" style="margin-top:14px;gap:8px">
+        <span class="badge" style="background:var(--success)">Aktif</span>
+        <span class="badge" style="background:var(--warning)">Perlu dicek</span>
+        <span class="badge" style="background:var(--danger)">Ditolak</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Gaya Diagram</h2>
+  <p class="muted" style="font-size:14px;margin-bottom:16px">Tanpa background grid. Konektor tenang <span class="mono">#647D9E</span>, aksen <span class="mono">#45C4E0</span> hanya untuk checkpoint perisai dan hasil PASS.</p>
+  <svg width="100%" viewBox="0 0 720 264" role="img" aria-label="Alur: pengguna masuk, verifikasi, lalu akses diberikan atau ditolak">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#647D9E"/></marker></defs>
+    <rect x="10" y="60" width="180" height="64" rx="8" fill="#142038" stroke="#3B5275" stroke-width="2"/>
+    <path d="M300 40H420V100C420 138 394 160 360 176C326 160 300 138 300 100Z" fill="#142038" stroke="#45C4E0" stroke-width="3"/>
+    <rect x="530" y="60" width="180" height="64" rx="8" fill="#45C4E0"/>
+    <rect x="270" y="210" width="180" height="44" rx="8" fill="#142038" stroke="#E87A83" stroke-width="2"/>
+    <path d="M190 92H298M420 92H528M360 176V208" stroke="#647D9E" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+    <text class="n" x="100" y="92">Pengguna masuk</text>
+    <text class="n" x="360" y="96">Verifikasi</text>
+    <text class="n" x="620" y="92" style="fill:#0B1220">PASS / Diberikan</text>
+    <text class="n" x="360" y="232">Ditolak</text>
+    <text class="n-sub" x="474" y="76">Valid</text>
+    <text class="n-sub" x="392" y="194">Gagal</text>
+  </svg>
+</section>
+
+<section>
+  <h2>Boleh dan Jangan</h2>
+  <div class="grid">
+    <div class="card dont"><svg width="40" height="100" viewBox="354 120 316 784"><use href="#mark"/></svg><p style="font-size:14px">Boleh: tegak di navy</p></div>
+    <div class="card dont"><svg width="40" height="100" viewBox="354 120 316 784" style="transform:rotate(35deg)"><use href="#mark"/></svg><p style="font-size:14px;color:var(--danger)">Jangan diputar</p></div>
+    <div class="card dont"><svg width="40" height="100" viewBox="354 120 316 784" style="filter:hue-rotate(130deg)"><use href="#mark"/></svg><p style="font-size:14px;color:var(--danger)">Jangan ganti warna</p></div>
+    <div class="card dont"><svg width="40" height="100" viewBox="354 120 316 784" style="transform:scaleX(2)"><use href="#mark"/></svg><p style="font-size:14px;color:var(--danger)">Jangan digepengkan</p></div>
+  </div>
+</section>
+</main>
+</body>
+</html>

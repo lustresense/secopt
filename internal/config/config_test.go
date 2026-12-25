@@ -1,8 +1,10 @@
 package config
 
 import (
+	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/lustresense/secopt/internal/model"
@@ -100,3 +102,63 @@ func TestInvalidCustomRegexReturnsError(t *testing.T) {
 		t.Fatalf("expected RE2 compile error for lookahead pattern")
 	}
 }
+
+func TestCanonicalPrecedenceLocalMergeAndDeprecationWarning(t *testing.T) {
+	dir := t.TempDir()
+	// Legacy base sets fail_on=low and disables RULE-LEGACY.
+	if err := os.WriteFile(filepath.Join(dir, ".security-optimize.json"), []byte(`{
+		"fail_on": "low",
+		"disable_rules": ["RULE-LEGACY"]
+	}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// Canonical base overrides fail_on=medium and disables RULE-CANON.
+	if err := os.WriteFile(filepath.Join(dir, ".secopt.json"), []byte(`{
+		"fail_on": "medium",
+		"disable_rules": ["RULE-CANON"],
+		"ignore_paths": ["vendor/"]
+	}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// Canonical local overrides fail_on=critical and merges ignore_paths/disable_rules.
+	if err := os.WriteFile(filepath.Join(dir, ".secopt.local.json"), []byte(`{
+		"fail_on": "critical",
+		"disable_rules": ["RULE-LOCAL"],
+		"ignore_paths": ["tmp/"]
+	}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("SECOPT_FAIL_ON", "")
+
+	// Capture stderr to verify deprecation warning on legacy .security-optimize.json.
+	origStderr := os.Stderr
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stderr = w
+	cfg, loadErr := Load(dir, "")
+	_ = w.Close()
+	os.Stderr = origStderr
+	errBytes, _ := io.ReadAll(r)
+	_ = r.Close()
+
+	if loadErr != nil {
+		t.Fatalf("Load failed: %v", loadErr)
+	}
+	if cfg.FailOnSeverity() != model.SevCritical {
+		t.Errorf("FailOn = %q, want critical (.secopt.local.json precedence)", cfg.FailOn)
+	}
+	for _, id := range []string{"RULE-LEGACY", "RULE-CANON", "RULE-LOCAL"} {
+		if !cfg.IsDisabled(id) {
+			t.Errorf("expected %s to be disabled after merge", id)
+		}
+	}
+	stderrStr := string(errBytes)
+	if !strings.Contains(stderrStr, ".security-optimize.json is deprecated") {
+		t.Errorf("expected legacy config deprecation warning on stderr, got: %q", stderrStr)
+	}
+}
+

@@ -152,6 +152,11 @@ func DetectLanguage(relPath string) model.Language {
 	base := path.Base(p)
 	ext := path.Ext(base)
 
+	// Embedded/source templates (e.g. Caddyfile.tmpl, Dockerfile.tmpl) are not active deploy configs.
+	if ext == ".tmpl" {
+		return model.LangUniversal
+	}
+
 	// Check infra & blueprint files first.
 	if strings.HasPrefix(base, "caddyfile") ||
 		strings.HasSuffix(base, ".caddy") ||

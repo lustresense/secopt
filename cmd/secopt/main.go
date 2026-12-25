@@ -731,7 +731,8 @@ func cmdHook(args []string, stdout, stderr io.Writer) int {
 	}
 	sev, ok := model.ParseSeverity(*blockOn)
 	if !ok || sev == "" {
-		sev = model.SevCritical
+		fmt.Fprintf(stderr, "secopt hook: invalid --block-on value %q (want critical|high|medium|low|info)\n", *blockOn)
+		return model.ExitOperational
 	}
 	if err := hook.Handle(context.Background(), os.Stdin, stdout, hook.Options{Event: *event, Host: *host, BlockOn: sev}); err != nil {
 		_, _ = stdout.Write([]byte("{}\n"))

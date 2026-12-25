@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Vet, Race Test & Self-Scan (Linux)
+    name: Vet, Race Test & Self-Scan
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -29,8 +29,9 @@ jobs:
           go-version-file: go.mod
           cache: false
 
-      - name: Enforce zero-dependency and zero-Python invariants
+      - name: Enforce zero-dependency, zero-Python, and pure-plugin invariants
         run: |
+          set -euo pipefail
           if grep -q '^require' go.mod; then
             echo "ERROR: go.mod must not contain external require directives" >&2
             exit 1
@@ -39,23 +40,70 @@ jobs:
             echo "ERROR: Python files are forbidden in this repository" >&2
             exit 1
           fi
+          if find . -name '*.exe' -not -path './.git/*' | grep -q .; then
+            echo "ERROR: Committed .exe binaries are forbidden in this repository" >&2
+            exit 1
+          fi
+          test ! -f .github/workflows/release.yml
+          test ! -f action.yml
+          ! grep -q '\.exe' hooks.json
 
-      - name: Check VERSION matches internal/model/types.go
+      - name: Check VERSION matches manifests and docs
         run: |
+          set -euo pipefail
           VER="$(tr -d '[:space:]' < VERSION)"
           grep -q "ToolVersion = \"${VER}\"" internal/model/types.go
+          grep -q "\"version\": \"${VER}\"" plugin.json
+          grep -q "\"version\": \"${VER}\"" .claude-plugin/plugin.json
+          grep -q "\"version\": \"${VER}\"" gemini-extension.json
+          grep -q "${VER}" skills/security-optimize/references/rule-catalog.md
 
-      - name: go vet
-        run: go vet ./...
-
-      - name: go test -race
-        run: go test -race -count=1 ./...
-
-      - name: Build and self-scan
+      - name: Check shell scripts and pre-build dry-run
         run: |
-          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /tmp/secopt ./cmd/secopt
-          /tmp/secopt version
-          /tmp/secopt all . --no-color
+          set -euo pipefail
+          bash -n scripts/build.sh scripts/install.sh
+          ./scripts/install.sh --target all --dry-run
+          ./scripts/install.sh --target all --uninstall --dry-run
+
+      - name: Build from source (vet, race test, static binary, checksum verify)
+        run: |
+          set -euo pipefail
+          ./scripts/build.sh
+          ./bin/secopt version
+
+      - name: Enforce statement coverage floor (>= 80%)
+        run: |
+          set -euo pipefail
+          go test -coverprofile=coverage.out ./...
+          PCT="$(go tool cover -func=coverage.out | awk '/^total:/ {gsub("%","",$3); print $3}')"
+          rm -f coverage.out
+          echo "Aggregate coverage: ${PCT}%"
+          awk -v p="${PCT}" 'BEGIN { exit !(p+0 >= 80.0) }'
+
+      - name: Verify self-calibration, self-scan, and init/gate E2E
+        run: |
+          set -euo pipefail
+          ./bin/secopt calibrate . --format json | grep -q '"scale": "cli-tool"'
+          ! ./bin/secopt calibrate . --format json | grep -q '"js_ts"'
+          ./bin/secopt all . --no-color
+          TMP_G="$(mktemp -d)"
+          trap 'rm -rf "${TMP_G}"' EXIT
+          git -C "${TMP_G}" init -q
+          git -C "${TMP_G}" config user.email "ci@secopt.local"
+          git -C "${TMP_G}" config user.name "CI"
+          printf 'ok\n' > "${TMP_G}/README.md"
+          git -C "${TMP_G}" add README.md
+          git -C "${TMP_G}" commit -q -m "init"
+          ./bin/secopt init "${TMP_G}"
+          git -C "${TMP_G}" add .secopt.json
+          ./bin/secopt gate "${TMP_G}" --staged --no-color
+          sed -i 's/"disable_rules": \[\]/"disable_rules": ["SAST-004"]/' "${TMP_G}/.secopt.json"
+          git -C "${TMP_G}" add .secopt.json
+          set +e
+          ./bin/secopt gate "${TMP_G}" --staged --no-color
+          RC=$?
+          set -e
+          test "${RC}" -eq 3
 
   cross-platform-smoke:
     name: Cross-Platform Smoke (${{ matrix.os }})
@@ -76,7 +124,7 @@ jobs:
           go-version-file: go.mod
           cache: false
 
-      - name: Build static binary (no CGO) & run unit tests
+      - name: Build host-native static binary & run unit tests
         shell: bash
         run: |
           set -euo pipefail

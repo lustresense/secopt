@@ -142,3 +142,81 @@ func TestCalibrateAllEcosystems(t *testing.T) {
 		})
 	}
 }
+
+func TestCalibrateIgnoresReferenceHTMLAndTemplates(t *testing.T) {
+	entries := []walker.FileEntry{
+		{RelPath: "go.mod", Base: "go.mod", Language: model.LangGo, Content: []byte("module github.com/lustresense/secopt\ngo 1.24\n")},
+		{RelPath: "cmd/secopt/main.go", Base: "main.go", Ext: ".go", Language: model.LangGo, Content: []byte("package main\nfunc main() {}\n")},
+		{RelPath: "visual-style/brand-guideline.html", Base: "brand-guideline.html", Ext: ".html", Language: model.LangJSTS},
+		{RelPath: "docs/preview.html", Base: "preview.html", Ext: ".html", Language: model.LangJSTS},
+		{RelPath: "internal/scaffold/templates/Caddyfile.tmpl", Base: "Caddyfile.tmpl", Ext: ".tmpl", Language: model.LangUniversal},
+		{RelPath: "internal/scaffold/templates/Dockerfile.tmpl", Base: "Dockerfile.tmpl", Ext: ".tmpl", Language: model.LangUniversal},
+		{RelPath: ".github/workflows/ci.yml", Base: "ci.yml", Ext: ".yml", Language: model.LangShellCI},
+	}
+	p := Calibrate("/repo", entries, nil)
+	if p.Scale != model.ScaleCLITool {
+		t.Errorf("Scale = %q, want %q", p.Scale, model.ScaleCLITool)
+	}
+	if slices.Contains(p.Languages, model.LangJSTS) {
+		t.Errorf("reference HTML must not activate js_ts: %v", p.Languages)
+	}
+	if slices.Contains(p.Languages, model.LangInfra) {
+		t.Errorf(".tmpl files must not activate infra language: %v", p.Languages)
+	}
+	for _, bogus := range []string{"caddy", "docker"} {
+		if slices.Contains(p.InfraStacks, bogus) {
+			t.Errorf(".tmpl must not add %q to InfraStacks: %v", bogus, p.InfraStacks)
+		}
+	}
+	if !slices.Contains(p.InfraStacks, "github-actions") {
+		t.Errorf("expected github-actions in InfraStacks: %v", p.InfraStacks)
+	}
+}
+
+func TestCalibrateGoHTTPNginxFullstackAndForceLang(t *testing.T) {
+	entries := []walker.FileEntry{
+		{RelPath: "go.mod", Base: "go.mod", Language: model.LangGo, Content: []byte("module ex\nrequire github.com/gin-gonic/gin v1.10.0\n")},
+		{RelPath: "server.go", Base: "server.go", Ext: ".go", Language: model.LangGo, Content: []byte("package main\nfunc main() { http.HandleFunc(\"/\", nil) }\n")},
+		{RelPath: "web/package.json", Base: "package.json", Language: model.LangJSTS, Content: []byte(`{"dependencies":{"next":"15.0.0"}}`)},
+		{RelPath: "deploy/nginx.conf", Base: "nginx.conf", Ext: ".conf", Language: model.LangInfra},
+		{RelPath: "deploy/docker-compose.yml", Base: "docker-compose.yml", Ext: ".yml", Language: model.LangShellCI},
+		{RelPath: "infra/main.tf", Base: "main.tf", Ext: ".tf", Language: model.LangInfra},
+		{RelPath: "db/schema.sql", Base: "schema.sql", Ext: ".sql", Language: model.LangBaaSDB, Content: []byte("PRAGMA journal_mode=WAL; -- row level security")},
+		{RelPath: "nb/train.ipynb", Base: "train.ipynb", Ext: ".ipynb", Language: model.LangUniversal},
+		{RelPath: "examples/package.json", Base: "package.json", Language: model.LangJSTS},
+	}
+	p := Calibrate("/repo", entries, []string{"rust"})
+	if !slices.Contains(p.Languages, model.LangRust) {
+		t.Errorf("expected forced rust language: %v", p.Languages)
+	}
+	for _, want := range []string{"gin", "next", "sqlite", "supabase"} {
+		if !slices.Contains(p.Frameworks, want) {
+			t.Errorf("missing framework %q in %v", want, p.Frameworks)
+		}
+	}
+	for _, inf := range []string{"nginx", "docker-compose", "terraform"} {
+		if !slices.Contains(p.InfraStacks, inf) {
+			t.Errorf("missing infra %q in %v", inf, p.InfraStacks)
+		}
+	}
+
+	// hasGoHTTPServerHandler skips comments and string literals.
+	if hasGoHTTPServerHandler("// http.ListenAndServe(\":8080\", nil)\n`http.HandleFunc(`") {
+		t.Errorf("expected commented/string http handler to return false")
+	}
+	if !hasGoHTTPServerHandler("mux := http.NewServeMux()") {
+		t.Errorf("expected http.NewServeMux() to return true")
+	}
+
+	// Framework helper coverage across PHP, JVM, .NET, Ruby.
+	fw := map[string]bool{}
+	detectPHPFrameworks("symfony/http-foundation", fw)
+	detectJVMFrameworks("org.springframework.spring-boot quarkus micronaut", fw)
+	detectDotNetFrameworks("microsoft.aspnetcore", fw)
+	detectRubyFrameworks("gem 'sinatra'", fw)
+	for _, want := range []string{"symfony", "spring-boot", "quarkus", "micronaut", "aspnetcore", "sinatra"} {
+		if !fw[want] {
+			t.Errorf("expected framework %q to be detected", want)
+		}
+	}
+}

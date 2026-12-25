@@ -162,3 +162,103 @@ func TestCanonicalPrecedenceLocalMergeAndDeprecationWarning(t *testing.T) {
 	}
 }
 
+func TestConfigUserPathEnvAndValidationErrors(t *testing.T) {
+	xdg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+	t.Setenv("SECOPT_FAIL_ON", "")
+
+	// Canonical path returned when neither file exists yet.
+	if got := UserConfigPath(); !strings.HasSuffix(filepath.ToSlash(got), "secopt/config.json") {
+		t.Errorf("UserConfigPath default = %q", got)
+	}
+
+	// Legacy user config detected when canonical missing.
+	legacyDir := filepath.Join(xdg, "security-optimize")
+	_ = os.MkdirAll(legacyDir, 0o700)
+	legacyPath := filepath.Join(legacyDir, "config.json")
+	_ = os.WriteFile(legacyPath, []byte(`{"fail_on":"medium"}`), 0o600)
+	if got := UserConfigPath(); got != legacyPath {
+		t.Errorf("UserConfigPath legacy = %q, want %q", got, legacyPath)
+	}
+
+	// Canonical user config wins when present.
+	canonDir := filepath.Join(xdg, "secopt")
+	_ = os.MkdirAll(canonDir, 0o700)
+	canonPath := filepath.Join(canonDir, "config.json")
+	_ = os.WriteFile(canonPath, []byte(`{"fail_on":"low"}`), 0o600)
+	if got := UserConfigPath(); got != canonPath {
+		t.Errorf("UserConfigPath canonical = %q, want %q", got, canonPath)
+	}
+
+	// SECOPT_FAIL_ON valid and invalid.
+	t.Setenv("SECOPT_FAIL_ON", "critical")
+	cfg, err := Load(t.TempDir(), "")
+	if err != nil || cfg.FailOnSeverity() != model.SevCritical {
+		t.Fatalf("expected SECOPT_FAIL_ON=critical, got (%v, %v)", cfg, err)
+	}
+	t.Setenv("SECOPT_FAIL_ON", "bogus")
+	if _, err := Load(t.TempDir(), ""); err == nil {
+		t.Errorf("expected invalid SECOPT_FAIL_ON error")
+	}
+	t.Setenv("SECOPT_FAIL_ON", "")
+
+	// Missing explicit config returns error.
+	if _, err := Load(t.TempDir(), filepath.Join(t.TempDir(), "missing.json")); err == nil {
+		t.Errorf("expected error for missing explicit config")
+	}
+
+	// Directory passed as config path fails.
+	dirCfg := t.TempDir()
+	if _, err := Load(t.TempDir(), dirCfg); err == nil {
+		t.Errorf("expected error for directory config path")
+	}
+
+	// Unknown JSON field rejected strictly.
+	unknown := filepath.Join(t.TempDir(), "bad.json")
+	_ = os.WriteFile(unknown, []byte(`{"unknown_key": true}`), 0o600)
+	if _, err := Load(t.TempDir(), unknown); err == nil {
+		t.Errorf("expected DisallowUnknownFields error")
+	}
+
+	// Invalid exclude_pattern, missing custom rule ID, invalid severity_overrides.
+	badCases := []string{
+		`{"fail_on":"bogus"}`,
+		`{"severity_overrides":{"SAST-001":"invalid"}}`,
+		`{"custom_rules":[{"id":"","pattern":"foo"}]}`,
+		`{"custom_rules":[{"id":"C1","pattern":""}]}`,
+		`{"custom_rules":[{"id":"C1","pattern":"foo","exclude_pattern":"(?!bad)"}]}`,
+		`{"custom_rules":[{"id":"C1","pattern":"foo","severity":"bogus"}]}`,
+	}
+	for i, js := range badCases {
+		p := filepath.Join(t.TempDir(), "case.json")
+		_ = os.WriteFile(p, []byte(js), 0o600)
+		if _, err := Load(t.TempDir(), p); err == nil {
+			t.Errorf("case %d (%s): expected validation error", i, js)
+		}
+	}
+
+	// Nil receiver safety.
+	var nilCfg *Config
+	if nilCfg.IsDisabled("SAST-001") {
+		t.Errorf("nil IsDisabled should return false")
+	}
+	if nilCfg.EffectiveSeverity("SAST-001", model.SevHigh) != model.SevHigh {
+		t.Errorf("nil EffectiveSeverity should return base")
+	}
+	if nilCfg.FailOnSeverity() != model.SevHigh {
+		t.Errorf("nil FailOnSeverity should return high")
+	}
+
+	// Custom rule override by same ID across layers.
+	layerDir := t.TempDir()
+	_ = os.WriteFile(filepath.Join(layerDir, ".secopt.json"), []byte(`{"force_languages":["go"," "],"custom_rules":[{"id":"DUP","pattern":"a","severity":"low"}]}`), 0o600)
+	_ = os.WriteFile(filepath.Join(layerDir, ".secopt.local.json"), []byte(`{"custom_rules":[{"id":"dup","pattern":"b"}]}`), 0o600)
+	merged, err := Load(layerDir, "")
+	if err != nil {
+		t.Fatalf("merged Load failed: %v", err)
+	}
+	if len(merged.CustomRules) != 1 || merged.CustomRules[0].Pattern != "b" || merged.CustomRules[0].Severity != "medium" {
+		t.Errorf("unexpected merged custom rule: %+v", merged.CustomRules)
+	}
+}
+

@@ -25,7 +25,7 @@ Read [`VERSIONING.md`](VERSIONING.md). **Contributors and AI agents MUST NOT inc
 
 The `secopt` visual identity (`visual-style/README.md`, `visual-style/visual-style.md`, `visual-style/tokens.css`, and `assets/`) is **official and locked**:
 
-- Contributors and AI coding agents **MUST** follow [`visual-style/visual-style.md`](visual-style/visual-style.md) when creating or updating diagrams, banners, or documentation visuals (approved navy/cyan tokens, flat surfaces, shield security checkpoints, `'Chakra Petch'` / `'IBM Plex Sans'` / `'IBM Plex Mono'`, `#0A1222` text on `#45C4E0`, no neon glow filters).
+- Contributors and AI coding agents **MUST** follow [`visual-style/visual-style.md`](visual-style/visual-style.md) when creating or updating diagrams, banners, or documentation visuals (approved navy/cyan tokens, flat surfaces, shield security checkpoints, `'Funnel Sans'` / `'Hanken Grotesk'` / `'IBM Plex Mono'`, `#0B1220` text on `#45C4E0`, no neon glow filters).
 - Contributors and AI coding agents **MUST NOT** alter the logo, color tokens, typography, or any file inside `visual-style/` (or overwrite locked brand assets in `assets/`) without explicit authorization from `@lustresense`.
 
 ## Adding or Updating a Rule
@@ -36,19 +36,17 @@ The `secopt` visual identity (`visual-style/README.md`, `visual-style/visual-sty
 4. Avoid embedding literal secret/private-key headers in test fixtures; split strings so self-scan stays clean.
 5. Regenerate [`skills/security-optimize/references/rule-catalog.md`](skills/security-optimize/references/rule-catalog.md) using:
    ```bash
-   ./bin/secopt-linux-amd64 rules --format md
+   ./bin/secopt rules --format md
    ```
 
 ## Local Verification Checklist
 
 ```bash
-go vet ./...
-go test -race -count=1 ./...
 ./scripts/build.sh
-./bin/secopt-linux-amd64 all . --no-color
+./bin/secopt all . --no-color
 ```
 
-All four checks must exit `0`.
+`./scripts/build.sh` runs `go vet ./...`, `go test -race -count=1 ./...`, builds host-native static `./bin/secopt` (`CGO_ENABLED=0`), writes LF `bin/checksums.txt`, and verifies SHA-256 via `./bin/secopt verify-hash`. Both commands must exit `0`.
 
 ## Pull Request Workflow
 

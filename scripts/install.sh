@@ -36,16 +36,31 @@ detect_platform() {
   esac
 }
 
+needs_binary() {
+  case "$1" in
+    agy|claude|gemini|git-hook|path|all) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 resolve_binary() {
-  if [ -f "$ROOT/bin/secopt-${OS}-${ARCH}" ]; then
-    SRC_BIN="$ROOT/bin/secopt-${OS}-${ARCH}"
-  elif [ -f "$ROOT/bin/secopt" ]; then
+  if [ -f "$ROOT/bin/secopt" ]; then
     SRC_BIN="$ROOT/bin/secopt"
+  elif [ -f "$ROOT/bin/secopt-${OS}-${ARCH}" ]; then
+    SRC_BIN="$ROOT/bin/secopt-${OS}-${ARCH}"
+  elif [ "$DRY_RUN" -eq 1 ]; then
+    SRC_BIN="$ROOT/bin/secopt"
+    echo "[DRY-RUN] Note: $SRC_BIN not yet built (run ./scripts/build.sh before live install)"
   else
-    echo "ERROR: compiled secopt binary for ${OS}/${ARCH} not found in '$ROOT/bin/'." >&2
-    echo "Run './scripts/build.sh' (or './scripts/build.sh --all') first." >&2
+    echo "ERROR: compiled secopt binary not found in '$ROOT/bin/'." >&2
+    echo "Run './scripts/build.sh' first." >&2
     exit 1
   fi
+}
+
+sh_single_quote() {
+  local s="$1"
+  printf "'%s'" "${s//\'/\'\\\'\'}"
 }
 
 validate_repo() {
@@ -76,18 +91,27 @@ detect_platform
 if [ "$UNINSTALL" -eq 1 ]; then
   uninstall_one() {
     case "$1" in
-      agy) run_cmd rm -rf "$HOME/.gemini/config/plugins/security-optimize" ;;
-      claude) run_cmd rm -rf "$HOME/.claude/plugins/security-optimize" ;;
-      gemini) run_cmd rm -rf "$HOME/.gemini/extensions/security-optimize" "$HOME/.gemini/skills/security-optimize" ;;
-      codex) run_cmd rm -rf "$HOME/.codex/skills/security-optimize" ;;
-      opencode) run_cmd rm -rf "$HOME/.opencode/skills/security-optimize" ;;
-      cursor) validate_repo; run_cmd rm -f "$REPO/.cursor/rules/security-optimize.mdc" ;;
+      agy)
+        run_cmd rm -rf "$HOME/.gemini/config/plugins/secopt" "$HOME/.gemini/config/plugins/security-optimize" ;;
+      claude)
+        run_cmd rm -rf "$HOME/.claude/plugins/secopt" "$HOME/.claude/plugins/security-optimize" ;;
+      gemini)
+        run_cmd rm -rf "$HOME/.gemini/extensions/secopt" "$HOME/.gemini/skills/secopt" \
+          "$HOME/.gemini/extensions/security-optimize" "$HOME/.gemini/skills/security-optimize" ;;
+      codex)
+        run_cmd rm -rf "$HOME/.codex/skills/secopt" "$HOME/.codex/skills/security-optimize" ;;
+      opencode)
+        run_cmd rm -rf "$HOME/.opencode/skills/secopt" "$HOME/.opencode/skills/security-optimize" ;;
+      cursor)
+        validate_repo
+        run_cmd rm -f "$REPO/.cursor/rules/secopt.mdc" "$REPO/.cursor/rules/security-optimize.mdc" ;;
       git-hook)
         validate_repo
         if [ -f "$REPO/.git/hooks/pre-commit" ] && grep -q "secopt" "$REPO/.git/hooks/pre-commit"; then
           run_cmd rm -f "$REPO/.git/hooks/pre-commit"
         fi ;;
-      path) run_cmd rm -f "$HOME/.local/bin/secopt" ;;
+      path)
+        run_cmd rm -f "$HOME/.local/bin/secopt" ;;
       all)
         for t in agy claude gemini codex opencode path; do
           uninstall_one "$t"
@@ -100,15 +124,21 @@ if [ "$UNINSTALL" -eq 1 ]; then
   exit 0
 fi
 
-# Fail-fast preflight BEFORE creating any directories or copying files (K-04)
-resolve_binary
+# Validate target and preflight requirements BEFORE creating directories
+case "$TARGET" in
+  agy|claude|gemini|codex|opencode|cursor|git-hook|path|all) ;;
+  *) echo "ERROR: Invalid --target: $TARGET" >&2; exit 2 ;;
+esac
+
 if [ "$TARGET" = "cursor" ] || [ "$TARGET" = "git-hook" ]; then
   validate_repo
+fi
+if needs_binary "$TARGET"; then
+  resolve_binary
 fi
 
 install_plugin_dir() {
   local dest="$1"
-  local patch_agy_hooks="${2:-0}"
   echo "Installing secopt (${OS}/${ARCH}) -> $dest"
   run_cmd mkdir -p "$dest/bin" "$dest/rules" "$dest/skills/security-optimize/references" "$dest/.claude-plugin" "$dest/hooks"
   run_cmd cp "$ROOT/plugin.json" "$ROOT/hooks.json" "$ROOT/gemini-extension.json" "$ROOT/AGENTS.md" "$dest/"
@@ -119,14 +149,6 @@ install_plugin_dir() {
   run_cmd cp "$ROOT"/skills/security-optimize/references/*.md "$dest/skills/security-optimize/references/"
   run_cmd cp "$SRC_BIN" "$dest/bin/secopt"
   run_cmd chmod +x "$dest/bin/secopt"
-  if [ "$patch_agy_hooks" -eq 1 ]; then
-    if [ "$DRY_RUN" -eq 1 ]; then
-      echo "[DRY-RUN] rewrite ./bin/secopt.exe -> ./bin/secopt in $dest/hooks.json"
-    else
-      sed -i.bak 's|./bin/secopt.exe|./bin/secopt|g' "$dest/hooks.json"
-      rm -f "$dest/hooks.json.bak"
-    fi
-  fi
 }
 
 install_skill_dir() {
@@ -139,18 +161,20 @@ install_skill_dir() {
 
 install_one() {
   case "$1" in
-    agy) install_plugin_dir "$HOME/.gemini/config/plugins/security-optimize" 1 ;;
-    claude) install_plugin_dir "$HOME/.claude/plugins/security-optimize" 1 ;;
+    agy) install_plugin_dir "$HOME/.gemini/config/plugins/secopt" ;;
+    claude) install_plugin_dir "$HOME/.claude/plugins/secopt" ;;
     gemini)
-      install_plugin_dir "$HOME/.gemini/extensions/security-optimize" 1
-      install_skill_dir "$HOME/.gemini/skills/security-optimize" ;;
-    codex) install_skill_dir "$HOME/.codex/skills/security-optimize" ;;
-    opencode) install_skill_dir "$HOME/.opencode/skills/security-optimize" ;;
+      install_plugin_dir "$HOME/.gemini/extensions/secopt"
+      install_skill_dir "$HOME/.gemini/skills/secopt" ;;
+    codex) install_skill_dir "$HOME/.codex/skills/secopt" ;;
+    opencode) install_skill_dir "$HOME/.opencode/skills/secopt" ;;
     cursor)
       run_cmd mkdir -p "$REPO/.cursor/rules"
-      run_cmd cp "$ROOT/rules/AGENTS.md" "$REPO/.cursor/rules/security-optimize.mdc" ;;
+      run_cmd cp "$ROOT/rules/AGENTS.md" "$REPO/.cursor/rules/secopt.mdc" ;;
     git-hook)
       local hook_file="$REPO/.git/hooks/pre-commit"
+      local quoted_src
+      quoted_src="$(sh_single_quote "$SRC_BIN")"
       run_cmd mkdir -p "$REPO/.git/hooks"
       if [ -f "$hook_file" ]; then
         local backup="${hook_file}.bak.$(date -u +%Y%m%dT%H%M%SZ)"
@@ -163,7 +187,11 @@ install_one() {
         cat > "$hook_file" << EOF
 #!/usr/bin/env sh
 set -eu
-BIN="\$(command -v secopt 2>/dev/null || echo "$SRC_BIN")"
+if command -v secopt >/dev/null 2>&1; then
+  BIN="\$(command -v secopt)"
+else
+  BIN=${quoted_src}
+fi
 exec "\$BIN" gate --staged --fail-on high "\$(git rev-parse --show-toplevel)"
 EOF
         chmod +x "$hook_file"
@@ -180,7 +208,6 @@ EOF
       for t in agy claude gemini codex opencode path; do
         install_one "$t"
       done ;;
-    *) echo "ERROR: Invalid --target: $1" >&2; exit 2 ;;
   esac
 }
 

@@ -64,6 +64,7 @@ var (
 	reTamper004        = regexp.MustCompile(`(?i)(?:#\s*nosec\b|//\s*nolint:gosec\b|#\s*noqa\b|#\[allow\(unsafe_code\)\]|secopt:ignore)`)
 	reTamper005Key     = regexp.MustCompile(`(?i)"(?:disable_rules|ignore_paths|severity_overrides)"\s*:`)
 	reTamper005FailOn  = regexp.MustCompile(`(?i)"fail_on"\s*:\s*"(?:none|info|low)"`)
+	reStarterEmptyCfg  = regexp.MustCompile(`(?i)^\s*"(?:disable_rules|ignore_paths)"\s*:\s*\[\s*\]\s*,?\s*$|(?i)^\s*"severity_overrides"\s*:\s*\{\s*\}\s*,?\s*$`)
 	reAgentTamper      = regexp.MustCompile(`(?i)(?:SECURITY_OPTIMIZE_DISABLE|SECOPT_DISABLE|--no-verify|disable_rules|ignore_paths)`)
 	securityLintRules  = map[string]struct{}{
 		"no-eval":                          {},
@@ -153,29 +154,34 @@ func Run(ctx context.Context, opts Options) (*Result, error) {
 
 	changed := parseChangedFiles(diffBytes)
 	risk := ClassifyRiskTier(changed, headSHA == "")
-	findings := DetectTamperSuppressions(string(diffBytes))
-
-	// Semantic policy comparison for any modified secopt config files.
+	// Semantic policy comparison for any modified non-local secopt config files.
 	baseRef := opts.BaseRef
 	if baseRef == "" && headSHA != "" {
 		baseRef = "HEAD"
 	}
-	if baseRef != "" {
-		for _, f := range changed {
-			if !isConfigFile(f) {
-				continue
-			}
-			baseCfg := readConfigFromGit(ctx, absRoot, baseRef, f)
-			headCfg := readHeadConfig(ctx, absRoot, opts, f)
-			if headCfg == nil {
-				continue
-			}
-			for _, pf := range CompareConfigPolicy(baseCfg, headCfg) {
-				pf.File = f
-				findings = append(findings, pf)
-			}
+	var findings []model.Finding
+	semanticallyChecked := map[string]bool{}
+	for _, f := range changed {
+		if !isConfigFile(f) || isLocalConfigFile(f) {
+			continue
+		}
+		baseCfg := config.Default()
+		if baseRef != "" {
+			baseCfg = readConfigFromGit(ctx, absRoot, baseRef, f)
+		}
+		headCfg := readHeadConfig(ctx, absRoot, opts, f)
+		if baseCfg == nil || headCfg == nil {
+			// Fall back to fail-closed regex checks when JSON cannot be parsed.
+			continue
+		}
+		semanticallyChecked[f] = true
+		for _, pf := range CompareConfigPolicy(baseCfg, headCfg) {
+			pf.File = f
+			findings = append(findings, pf)
 		}
 	}
+
+	findings = append(findings, detectTamperSuppressionsWithSkip(string(diffBytes), semanticallyChecked)...)
 
 	findings = model.DeduplicateAndSort(findings)
 	tampered := false
@@ -506,6 +512,10 @@ func classifyLintSuppression(added string) (matched bool, sev model.Severity, ms
 
 // DetectTamperSuppressions inspects ONLY added lines (+) in a unified git diff.
 func DetectTamperSuppressions(unifiedDiff string) []model.Finding {
+	return detectTamperSuppressionsWithSkip(unifiedDiff, nil)
+}
+
+func detectTamperSuppressionsWithSkip(unifiedDiff string, skipConfigRegex map[string]bool) []model.Finding {
 	metas := gateMetaByID()
 
 	var out []model.Finding
@@ -563,17 +573,19 @@ func DetectTamperSuppressions(unifiedDiff string) []model.Finding {
 			continue
 		}
 
-		// Config file added-line policy weakening checks.
+		// Config file added-line policy weakening checks (skip when semantically verified by CompareConfigPolicy).
 		if isConfigFile(currFile) {
-			if reTamper005Key.MatchString(added) || reTamper005FailOn.MatchString(added) {
-				m := metas["GATE-TMP-005"]
-				out = append(out, model.Finding{
-					RuleID: m.ID, Category: m.Category, Language: model.LangUniversal,
-					Severity: m.Severity, Confidence: model.ConfHigh,
-					Title: m.Title, Message: m.Description,
-					File: currFile, Line: currLine, Evidence: added,
-					Remediation: m.Remediation, CWE: m.CWE,
-				})
+			if !skipConfigRegex[currFile] && !reStarterEmptyCfg.MatchString(added) {
+				if reTamper005Key.MatchString(added) || reTamper005FailOn.MatchString(added) {
+					m := metas["GATE-TMP-005"]
+					out = append(out, model.Finding{
+						RuleID: m.ID, Category: m.Category, Language: model.LangUniversal,
+						Severity: m.Severity, Confidence: model.ConfHigh,
+						Title: m.Title, Message: m.Description,
+						File: currFile, Line: currLine, Evidence: added,
+						Remediation: m.Remediation, CWE: m.CWE,
+					})
+				}
 			}
 			currLine++
 			continue

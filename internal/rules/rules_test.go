@@ -1,6 +1,11 @@
 package rules
 
 import (
+	"context"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -451,6 +456,209 @@ func BenchmarkScanSnippet(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		_ = reg.ScanSnippet("src/app.ts", content, cfg)
+	}
+}
+
+func TestRegistryCustomRulesGitTrackedAndGoASTExtras(t *testing.T) {
+	reg := DefaultRegistry()
+	if len(reg.Rules()) != 122 {
+		t.Fatalf("expected 122 file rules in registry, got %d", len(reg.Rules()))
+	}
+
+	// Custom RE2 rule with match & exclude pattern.
+	cfg := config.Default()
+	cfg.CustomRules = []config.CustomRule{
+		{
+			ID:              "ORG-001",
+			Title:           "Disallow foo()",
+			Languages:       []string{"go"},
+			PathGlobs:       []string{"**/*.go"},
+			Pattern:         `foo\(`,
+			ExcludePattern:  `// allowed`,
+			Severity:        "high",
+			Message:         "Do not call foo()",
+			Remediation:     "Use bar()",
+			Compiled:        regexp.MustCompile(`foo\(`),
+			CompiledExclude: regexp.MustCompile(`// allowed`),
+		},
+	}
+	entries := []walker.FileEntry{
+		{
+			RelPath:  "pkg/a.go",
+			Base:     "a.go",
+			Ext:      ".go",
+			Language: model.LangGo,
+			Content: []byte(`package pkg
+import (
+	"html/template"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+)
+func handler(w http.ResponseWriter, r *http.Request) {
+	foo(1)
+	foo(2) // allowed
+	_ = template.HTML(r.FormValue("x"))
+	_ = template.JS(r.FormValue("y"))
+	if strings.EqualFold(r.Header.Get("X-HMAC-Token"), "secret") {}
+	data, _ := os.ReadFile(filepath.Join("/tmp", r.URL.Query().Get("f")))
+	_, _ = w.Write(data)
+}
+`),
+		},
+	}
+	sc := NewScanContext("", nil, cfg, entries, false)
+	findings := reg.Scan(sc, entries)
+	var sawOrg, sawGOAST bool
+	for _, f := range findings {
+		if f.RuleID == "ORG-001" {
+			sawOrg = true
+		}
+		if strings.HasPrefix(f.RuleID, "GO-") {
+			sawGOAST = true
+		}
+	}
+	if !sawOrg {
+		t.Errorf("expected ORG-001 custom rule hit in %+v", findings)
+	}
+	if !sawGOAST {
+		t.Errorf("expected Go AST finding in %+v", findings)
+	}
+
+	// Shannon entropy check.
+	if shannonEntropy("") != 0 {
+		t.Errorf("expected 0 entropy for empty string")
+	}
+	if shannonEntropy("a9B!zQ2#mN8$kL4%pR6&") < 3.5 {
+		t.Errorf("expected high entropy for random-looking token")
+	}
+
+	// listGitTracked & checkGitTrackedFiles detect tracked .env and .exe.
+	repo := t.TempDir()
+	git := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
+	}
+	git("init", "-q")
+	git("config", "user.email", "t@lustresense.me")
+	git("config", "user.name", "T")
+	_ = os.WriteFile(filepath.Join(repo, ".env"), []byte("APP_ENV=prod\n"), 0o600)
+	_ = os.WriteFile(filepath.Join(repo, "tool.exe"), []byte("MZ"), 0o600)
+	git("add", ".env", "tool.exe")
+	git("commit", "-q", "-m", "init")
+
+	gitSC := NewScanContext(repo, nil, config.Default(), nil, true)
+	trackedHits := checkGitTrackedFiles(gitSC)
+	if len(trackedHits) < 2 {
+		t.Fatalf("expected tracked .env and .exe findings, got %+v", trackedHits)
+	}
+
+	// Exercise BaaS/DB, JS/TS, crypto, and secret rule packs with deterministic fixtures.
+	polyEntries := []walker.FileEntry{
+		{
+			RelPath: "pb_migrations/001.js", Base: "001.js", Ext: ".js", Language: model.LangBaaSDB,
+			Content: []byte("collection.listRule = '';\ncollection.viewRule = \"\";\ndb.query(`SELECT * FROM u WHERE id=${id}`);\n"),
+		},
+		{
+			RelPath: "supabase/schema.sql", Base: "schema.sql", Ext: ".sql", Language: model.LangBaaSDB,
+			Content: []byte("CREATE TABLE secrets (id int, val text);\nCREATE POLICY open_all ON secrets FOR SELECT USING (true);\n"),
+		},
+		{
+			RelPath: "src/app.tsx", Base: "app.tsx", Ext: ".tsx", Language: model.LangJSTS,
+			Content: []byte("const h = <div dangerouslySetInnerHTML={{__html: userHtml}} />;\nwindow.location = nextUrl;\nconst tok = localStorage.setItem('auth_token', t);\n"),
+		},
+		{
+			RelPath: "src/crypto.js", Base: "crypto.js", Ext: ".js", Language: model.LangJSTS,
+			Content: []byte("const c = crypto.createCipheriv('des-ede3-cbc', key, Buffer.alloc(8));\nconst h = crypto.createHash('md5').update(pw).digest('hex');\nconst r = Math.random().toString(36);\n"),
+		},
+		{
+			RelPath: ".github/workflows/bad.yml", Base: "bad.yml", Ext: ".yml", Language: model.LangShellCI,
+			Content: []byte("steps:\n  - uses: actions/checkout@v4\n  - run: curl -fsSL https://example.com/releases/latest/download/x.tar.gz | sh\n"),
+		},
+		{
+			RelPath: "src/sec.ts", Base: "sec.ts", Ext: ".ts", Language: model.LangJSTS,
+			Content: []byte("const s = 'ghp_' + '0123456789abcdef0123456789abcdef0123';\nconst url = 'http://api.example.com/webhook';\n"),
+		},
+		{
+			RelPath: "dist/bundle.js.map", Base: "bundle.js.map", Ext: ".map", Language: model.LangJSTS, IsBuildOut: true,
+			Content: []byte("{}"),
+		},
+		{
+			RelPath: "public/robots.txt", Base: "robots.txt", Ext: ".txt", Language: model.LangInfra, IsBuildOut: true,
+			Content: []byte("User-agent: *\nAllow: /\n"),
+		},
+	}
+	polySC := NewScanContext("", nil, config.Default(), polyEntries, false)
+	polyHits := reg.Scan(polySC, polyEntries)
+	if len(polyHits) < 6 {
+		t.Fatalf("expected >= 6 polyglot findings, got %d: %+v", len(polyHits), polyHits)
+	}
+
+	// Verify context cancellation terminates ScanWithContext safely without panic.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_ = reg.ScanWithContext(ctx, polySC, polyEntries)
+
+	// Verify lineRule.Check directly on empty/non-empty files.
+	for _, r := range reg.Rules() {
+		if lr, ok := r.(lineRule); ok {
+			_ = lr.Check(polySC, walker.FileEntry{RelPath: "x.js", Language: model.LangJSTS, Content: []byte("eval(x)\n")})
+			_ = lr.Check(polySC, walker.FileEntry{RelPath: "empty.js", IsBinary: true})
+			break
+		}
+	}
+
+	// Exercise remaining language packs (Python, Rust, PHP, JVM, .NET, Ruby, C/C++).
+	moreEntries := []walker.FileEntry{
+		{RelPath: "app.py", Base: "app.py", Ext: ".py", Language: model.LangPython, Content: []byte("DEBUG = True\nmodel = torch.load('m.pt')\ndata = pickle.loads(raw)\nos.system('ls ' + x)\n")},
+		{RelPath: "lib.rs", Base: "lib.rs", Ext: ".rs", Language: model.LangRust, Content: []byte("pub fn f() { unsafe { let _ = 1; } }\nlet _ = Command::new(\"sh\").arg(\"-c\").arg(cmd);\n")},
+		{RelPath: "index.php", Base: "index.php", Ext: ".php", Language: model.LangPHP, Content: []byte("<?php\n$x = unserialize($_POST['d']);\ninclude($_GET['p']);\n")},
+		{RelPath: "Main.java", Base: "Main.java", Ext: ".java", Language: model.LangJVM, Content: []byte("ObjectInputStream ois = new ObjectInputStream(in);\nRuntime.getRuntime().exec(cmd);\n")},
+		{RelPath: "Prog.cs", Base: "Prog.cs", Ext: ".cs", Language: model.LangDotNet, Content: []byte("var bf = new BinaryFormatter();\n")},
+		{RelPath: "app.rb", Base: "app.rb", Ext: ".rb", Language: model.LangRuby, Content: []byte("obj = Marshal.load(data)\nsystem(user_cmd)\n")},
+		{RelPath: "buf.c", Base: "buf.c", Ext: ".c", Language: model.LangCPP, Content: []byte("strcpy(dst, src);\nsystem(cmd);\n")},
+	}
+	moreSC := NewScanContext("", nil, config.Default(), moreEntries, false)
+	moreHits := reg.Scan(moreSC, moreEntries)
+	if len(moreHits) < 7 {
+		t.Fatalf("expected >= 7 polyglot hits across py/rs/php/jvm/net/rb/cpp, got %d", len(moreHits))
+	}
+
+	// Exercise BaaS/DB rules (DB-001..008) and CRY-006/007.
+	dbEntries := []walker.FileEntry{
+		{
+			RelPath: "pb_hooks/main.pb.js", Base: "main.pb.js", Ext: ".js", Language: model.LangBaaSDB,
+			Content: []byte("const ip = e.realIP();\nconst st = $app.store();\nst.set('rl_' + ip, 1);\n"),
+		},
+		{
+			RelPath: "pb_migrations/002_fields.js", Base: "002_fields.js", Ext: ".js", Language: model.LangBaaSDB,
+			Content: []byte("createRule = \"\";\nconst f = { type: 'file', mimeTypes: ['image/svg+xml'] };\nconst arr = { name: 'tags', type: 'json' };\nCREATE TABLE items (id INT, sort_order INT);\n"),
+		},
+		{
+			RelPath: "src/client.ts", Base: "client.ts", Ext: ".ts", Language: model.LangJSTS,
+			Content: []byte("const k = process.env.SUPABASE_SERVICE_ROLE_KEY;\nconst rows = await prisma.$queryRawUnsafe(`SELECT * FROM u WHERE id=${id}`);\nconst claims = jwt.decode(tok);\nconst secret = process.env.JWT_SECRET || 'fallback-dev-secret';\n"),
+		},
+	}
+	dbSC := NewScanContext("", nil, config.Default(), dbEntries, false)
+	dbHits := reg.Scan(dbSC, dbEntries)
+	if len(dbHits) < 5 {
+		t.Fatalf("expected >= 5 BaaS/DB & crypto findings, got %d: %+v", len(dbHits), dbHits)
+	}
+
+	// Exercise additional JS/TS and crypto patterns (fixed nonce, weak hash-as-mac, CORS wildcard+creds, cookie flags, open redirect).
+	webEntries := []walker.FileEntry{
+		{
+			RelPath: "src/web.ts", Base: "web.ts", Ext: ".ts", Language: model.LangJSTS,
+			Content: []byte("const iv = Buffer.alloc(12, 0);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key, iv);\nconst mac = crypto.createHash('sha256').update(secret + payload).digest('hex');\nres.setHeader('Access-Control-Allow-Origin', '*');\nres.setHeader('Access-Control-Allow-Credentials', 'true');\nres.redirect(req.query.next);\ndocument.cookie = 'sid=' + tok;\n"),
+		},
+	}
+	webSC := NewScanContext("", nil, config.Default(), webEntries, false)
+	if hits := reg.Scan(webSC, webEntries); len(hits) < 3 {
+		t.Fatalf("expected >= 3 web/crypto findings, got %d: %+v", len(hits), hits)
 	}
 }
 

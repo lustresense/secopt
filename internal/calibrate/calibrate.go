@@ -37,12 +37,14 @@ func Calibrate(root string, entries []walker.FileEntry, forceLanguages []string)
 		if e.IsTestFile {
 			testFiles++
 		}
-		if e.Language != model.LangUniversal && !e.IsBuildOut {
-			langSet[e.Language] = true
-		}
-
 		p := strings.ToLower(e.RelPath)
 		base := strings.ToLower(e.Base)
+		isRefPath := isNonProdReferencePath(p)
+		isTemplate := strings.HasSuffix(base, ".tmpl")
+
+		if e.Language != model.LangUniversal && !e.IsBuildOut && !isTemplate && !(isRefPath && (e.Ext == ".html" || e.Ext == ".htm")) {
+			langSet[e.Language] = true
+		}
 
 		if e.Ext == ".ipynb" {
 			hasNotebooks = true
@@ -51,7 +53,7 @@ func Calibrate(root string, entries []walker.FileEntry, forceLanguages []string)
 		if strings.HasPrefix(p, "cmd/") && e.Ext == ".go" {
 			hasCmdEntrypoint = true
 		}
-		if e.Ext == ".html" || strings.HasSuffix(base, ".astro") {
+		if (e.Ext == ".html" || strings.HasSuffix(base, ".astro")) && !isRefPath && !isTemplate {
 			hasStaticAstroOrHTML = true
 		}
 
@@ -69,43 +71,45 @@ func Calibrate(root string, entries []walker.FileEntry, forceLanguages []string)
 			}
 		}
 
-		// Infra stack fingerprints.
-		if strings.HasPrefix(base, "caddyfile") || strings.HasSuffix(base, ".caddy") {
-			infraSet["caddy"] = true
-			langSet[model.LangInfra] = true
-		}
-		if strings.Contains(base, "nginx") && strings.HasSuffix(base, ".conf") {
-			infraSet["nginx"] = true
-			langSet[model.LangInfra] = true
-		}
-		if strings.HasSuffix(base, ".service") || strings.HasSuffix(base, ".timer") {
-			infraSet["systemd"] = true
-			langSet[model.LangInfra] = true
-		}
-		if strings.Contains(base, "cloudflared") && (e.Ext == ".yml" || e.Ext == ".yaml") {
-			infraSet["cloudflare-tunnel"] = true
-			langSet[model.LangInfra] = true
-		}
-		if e.Ext == ".tf" || e.Ext == ".tfvars" {
-			infraSet["terraform"] = true
-			langSet[model.LangInfra] = true
-		}
-		if base == "vercel.json" {
-			infraSet["vercel"] = true
-		}
-		if base == "netlify.toml" {
-			infraSet["netlify"] = true
-		}
-		if base == "wrangler.toml" {
-			infraSet["cloudflare-workers"] = true
-		}
-		if strings.HasPrefix(base, "dockerfile") {
-			infraSet["docker"] = true
-			langSet[model.LangShellCI] = true
-		}
-		if strings.HasPrefix(base, "docker-compose") || base == "compose.yml" || base == "compose.yaml" {
-			infraSet["docker-compose"] = true
-			langSet[model.LangShellCI] = true
+		// Infra stack fingerprints (skip templates and non-production reference docs/assets).
+		if !isTemplate && !isRefPath {
+			if strings.HasPrefix(base, "caddyfile") || strings.HasSuffix(base, ".caddy") {
+				infraSet["caddy"] = true
+				langSet[model.LangInfra] = true
+			}
+			if strings.Contains(base, "nginx") && strings.HasSuffix(base, ".conf") {
+				infraSet["nginx"] = true
+				langSet[model.LangInfra] = true
+			}
+			if strings.HasSuffix(base, ".service") || strings.HasSuffix(base, ".timer") {
+				infraSet["systemd"] = true
+				langSet[model.LangInfra] = true
+			}
+			if strings.Contains(base, "cloudflared") && (e.Ext == ".yml" || e.Ext == ".yaml") {
+				infraSet["cloudflare-tunnel"] = true
+				langSet[model.LangInfra] = true
+			}
+			if e.Ext == ".tf" || e.Ext == ".tfvars" {
+				infraSet["terraform"] = true
+				langSet[model.LangInfra] = true
+			}
+			if base == "vercel.json" {
+				infraSet["vercel"] = true
+			}
+			if base == "netlify.toml" {
+				infraSet["netlify"] = true
+			}
+			if base == "wrangler.toml" {
+				infraSet["cloudflare-workers"] = true
+			}
+			if strings.HasPrefix(base, "dockerfile") {
+				infraSet["docker"] = true
+				langSet[model.LangShellCI] = true
+			}
+			if strings.HasPrefix(base, "docker-compose") || base == "compose.yml" || base == "compose.yaml" {
+				infraSet["docker-compose"] = true
+				langSet[model.LangShellCI] = true
+			}
 		}
 		if strings.Contains(p, ".github/workflows/") {
 			infraSet["github-actions"] = true
@@ -277,6 +281,16 @@ func isNonProdManifestRoot(dir string, isTestFile bool) bool {
 	}
 	padded := "/" + strings.ToLower(strings.Trim(strings.ReplaceAll(dir, "\\", "/"), "/")) + "/"
 	for _, seg := range []string{"/test/", "/tests/", "/__tests__/", "/testdata/", "/fixtures/", "/example/", "/examples/", "/doc/", "/docs/", "/bench/", "/benchmarks/"} {
+		if strings.Contains(padded, seg) {
+			return true
+		}
+	}
+	return false
+}
+
+func isNonProdReferencePath(relLower string) bool {
+	padded := "/" + strings.Trim(strings.ReplaceAll(relLower, "\\", "/"), "/") + "/"
+	for _, seg := range []string{"/visual-style/", "/docs/", "/doc/", "/examples/", "/example/", "/testdata/", "/fixtures/", "/bench/", "/benchmarks/", "/templates/"} {
 		if strings.Contains(padded, seg) {
 			return true
 		}

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"regexp"
 	"strings"
 	"syscall"
 	"time"
@@ -67,8 +68,25 @@ func safeDialControl(network, address string, _ syscall.RawConn) error {
 	return nil
 }
 
+var (
+	blockedNonPublicPrefixes = []netip.Prefix{
+		netip.MustParsePrefix("0.0.0.0/8"),       // RFC 1122 "this network"
+		netip.MustParsePrefix("100.64.0.0/10"),   // RFC 6598 CGNAT / Tailscale
+		netip.MustParsePrefix("192.0.0.0/24"),    // IETF protocol assignments
+		netip.MustParsePrefix("192.0.2.0/24"),    // TEST-NET-1 documentation
+		netip.MustParsePrefix("198.18.0.0/15"),   // benchmarking
+		netip.MustParsePrefix("198.51.100.0/24"), // TEST-NET-2 documentation
+		netip.MustParsePrefix("203.0.113.0/24"),  // TEST-NET-3 documentation
+		netip.MustParsePrefix("240.0.0.0/4"),     // reserved / broadcast
+		netip.MustParsePrefix("255.255.255.255/32"),
+		netip.MustParsePrefix("2001:db8::/32"),   // IPv6 documentation
+	}
+	reEnvAssignment = regexp.MustCompile(`(?m)^[A-Za-z_][A-Za-z0-9_]*=`)
+	reGitCommitSHA  = regexp.MustCompile(`^[0-9a-fA-F]{40}\b`)
+)
+
 func checkPublicAddr(addr netip.Addr) error {
-	// Unmap IPv4-mapped IPv6 (e.g. ::ffff:127.0.0.1, ::ffff:169.254.169.254).
+	// Unmap IPv4-mapped IPv6 (e.g. ::ffff:127.0.0.1, ::ffff:169.254.169.254, ::ffff:100.64.0.1).
 	addr = addr.Unmap()
 	switch {
 	case addr.IsUnspecified():
@@ -82,7 +100,21 @@ func checkPublicAddr(addr netip.Addr) error {
 	case addr.IsMulticast():
 		return fmt.Errorf("livecheck: refusing to connect to multicast address %s (pass --allow-private for local staging)", addr)
 	}
+	for _, p := range blockedNonPublicPrefixes {
+		if p.Contains(addr) {
+			return fmt.Errorf("livecheck: refusing to connect to non-public/reserved address %s in %s (pass --allow-private for local staging)", addr, p)
+		}
+	}
 	return nil
+}
+
+func isLikelyHTML(contentType, body string) bool {
+	ct := strings.ToLower(contentType)
+	if strings.Contains(ct, "text/html") || strings.Contains(ct, "application/xhtml+xml") {
+		return true
+	}
+	trimmed := strings.ToLower(strings.TrimSpace(body))
+	return strings.HasPrefix(trimmed, "<!doctype html") || strings.HasPrefix(trimmed, "<html")
 }
 
 // Run executes HTTP, TLS, and DNS verification probes against opts.TargetURL.
@@ -206,13 +238,19 @@ func Run(ctx context.Context, opts Options) ([]model.Finding, error) {
 			}
 		}
 
-		// LIVE-HTTP-005: /.env and /.git/HEAD
+		// LIVE-HTTP-005: /.env and /.git/HEAD (ignore SPA HTML 200 catch-alls)
 		for _, sensitive := range []string{"/.env", "/.git/HEAD"} {
 			if resp, body, err := doGet(base+sensitive, nil); err == nil {
+				if resp.StatusCode != http.StatusOK {
+					continue
+				}
 				bStr := string(body)
-				if resp.StatusCode == http.StatusOK && (sensitive == "/.env" && strings.Contains(bStr, "=") || sensitive == "/.git/HEAD" && strings.Contains(bStr, "ref:")) {
-					findings = append(findings, liveFinding(metas["LIVE-HTTP-005"], base+sensitive, resp.Status))
-				} else if resp.StatusCode == http.StatusOK {
+				if isLikelyHTML(resp.Header.Get("Content-Type"), bStr) {
+					continue
+				}
+				trimmed := strings.TrimSpace(bStr)
+				if (sensitive == "/.env" && reEnvAssignment.MatchString(bStr)) ||
+					(sensitive == "/.git/HEAD" && (strings.Contains(trimmed, "ref:") || reGitCommitSHA.MatchString(trimmed))) {
 					findings = append(findings, liveFinding(metas["LIVE-HTTP-005"], base+sensitive, resp.Status))
 				}
 			}

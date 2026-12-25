@@ -38,4 +38,20 @@ func TestVerifyFileAndChecksumsFile(t *testing.T) {
 	if err := VerifyAgainstChecksumsFile(missingTarget, csFile); err == nil {
 		t.Errorf("expected missing entry error")
 	}
+	if err := VerifyFileSHA256(target, "not-hex"); err == nil {
+		t.Errorf("expected invalid digest length error")
+	}
+	if _, err := FileSHA256(filepath.Join(dir, "nope.bin")); err == nil {
+		t.Errorf("expected error for missing file")
+	}
+	crlfSum := filepath.Join(dir, "crlf.txt")
+	if err := os.WriteFile(crlfSum, []byte("# comment\r\n"+sum+" *tool.bin\r\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyAgainstChecksumsFile(target, crlfSum); err != nil {
+		t.Errorf("expected CRLF checksum entry with '*' prefix to verify, got %v", err)
+	}
+	if err := VerifyAgainstChecksumsFile(target, filepath.Join(dir, "nope.txt")); err == nil {
+		t.Errorf("expected error for missing checksums file")
+	}
 }

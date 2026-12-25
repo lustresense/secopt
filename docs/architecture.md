@@ -66,10 +66,10 @@ All 5 diagrams follow the **official & locked** visual style defined in [`../vis
 
 ## Self-Security Invariants
 
-1. **Zero external dependencies:** `go.mod` uses Go 1.24 stdlib only (`CGO_ENABLED=0` static binaries across 6 OS/arch targets).
+1. **Zero external dependencies:** `go.mod` uses Go 1.24 stdlib only (host-native static binary built from source with `CGO_ENABLED=0`, zero `.exe` release artifacts).
 2. **No shell interpolation:** `git` is invoked only via `exec.CommandContext(ctx, "git", args...)`.
 3. **Root containment & symlink guards:** `walker.SafeJoin` rejects path escapes; `os.Lstat` guards config loading, baseline files, and hook state/lock paths against symlinks.
-4. **SSRF & active-probe protection:** `safeDialControl` blocks non-public IPs by default (`--allow-private` required for local staging); sensitive path probes require `--confirm-target`.
+4. **SSRF & active-probe protection:** `safeDialControl` blocks non-public IPs (including RFC 6598 CGNAT `100.64.0.0/10` and reserved/documentation prefixes) by default (`--allow-private` required for local staging); sensitive path probes require `--confirm-target` and ignore SPA HTML 200 catch-alls.
 5. **Verified TLS 1.2+:** `InsecureSkipVerify: false` and `MinVersion: tls.VersionTLS12` throughout `internal/livecheck`.
 6. **Constant-time verification:** `crypto/subtle.ConstantTimeCompare` in `internal/checksum`.
 7. **Atomic persistence:** `temp file -> fsync -> close -> rename` across `autofix`, `scaffold`, `gate`, `hook`, `baseline`, `init`, and report `--out`.
@@ -79,23 +79,21 @@ All 5 diagrams follow the **official & locked** visual style defined in [`../vis
 
 | Module | Status | Key Changes in `v0.1.0` |
 | --- | --- | --- |
-| `cmd/secopt` | `HARDENED` | Added `init` subcommand (13 total), `--baseline`/`--write-baseline`, `--group-by-rule`, `--allow-private`, `--confirm-target`, `--allow-delete`, TTY-aware coloring, and `cmd/secopt/main_test.go`. |
+| `cmd/secopt` | `HARDENED` | Added `init` subcommand (13 total), `--baseline`/`--write-baseline`, `--group-by-rule`, `--allow-private`, `--confirm-target`, `--allow-delete`, TTY-aware coloring, strict `--block-on` exit `2` validation, and `cmd/secopt/main_test.go`. |
 | `internal/model` | `HARDENED` | Added `baseline.go` and `baseline_test.go` (schema `lustresense.secopt.baseline.v1`, symlink guards, atomic writes, `GATE-TMP-*` never suppressed); bumped `ToolVersion` to `0.1.0`. |
 | `internal/config` | `HARDENED` | Standardized canonical `.secopt.json`, `.secopt.local.json`, and `~/.config/secopt/config.json` paths with deprecated `.security-optimize*.json` fallbacks; added `config_test.go`. |
-| `internal/walker` | `HARDENED` | Added `benchmarks/` classification as test/fixture files (reducing high noise on `honojs/hono`); added `walker_test.go`. |
-| `internal/calibrate` | `HARDENED` | Refined scale classification (e.g., `pallets/flask` calibrated as `api-backend` instead of `monorepo`). |
+| `internal/walker` | `HARDENED` | Added `benchmarks/` classification as test/fixture files, `.tmpl` scaffold-template exclusion from active language detection, and `walker_test.go`. |
+| `internal/calibrate` | `HARDENED` | Refined scale classification (excluding reference HTML under `visual-style/`/`docs/` and `.tmpl` templates so `secopt` calibrates itself as `cli-tool`). |
 | `internal/rules` | `HARDENED` | Added `langBuckets` O(1) dispatch, `ScanWithContext` bounded `2..8` worker pool with deterministic sorting, `comment_strip.go` (`/* ... */`, Python docstrings, HTML/Vue/Svelte `<!-- ... -->`), false-positive fixes in `lang_python.go`, `universal_crypto.go`, and `universal_secrets.go`, plus `comment_strip_test.go` and `rules_test.go`. |
 | `internal/infra` | `STABLE` | Retains 32 Caddyfile, Nginx, Docker/Compose, systemd, Cloudflared, backup, and blueprint pitfall rules with zero-finding scaffold verification. |
-| `internal/gate` | `HARDENED` | Added semantic JSON config policy comparison (`CompareConfigPolicy` for `GATE-TMP-005`), agent instruction file scanning, split `GATE-TMP-003` severity (blanket/security-rule disables stay `CRITICAL`; targeted non-security disables are `MEDIUM`), and `diffgate_test.go`. |
-| `internal/livecheck` | `HARDENED` | Added `safeDialControl` SSRF guard, `--confirm-target` guard for sensitive paths, OS `/etc/resolv.conf` parsing for UDP DNS CAA lookups (fallback `1.1.1.1:53`), and `livecheck_test.go`. |
+| `internal/gate` | `HARDENED` | Added semantic JSON config policy comparison (`CompareConfigPolicy` for `GATE-TMP-005` without false-positive regex hits on valid starter `.secopt.json`), agent instruction file scanning, split `GATE-TMP-003` severity, and `diffgate_test.go`. |
+| `internal/livecheck` | `HARDENED` | Added `safeDialControl` SSRF guard (incl. CGNAT `100.64.0.0/10` and reserved prefixes), `--confirm-target` guard with SPA-safe `LIVE-HTTP-005` matching, OS `/etc/resolv.conf` parsing for UDP DNS CAA lookups (fallback `1.1.1.1:53`), and `livecheck_test.go`. |
 | `internal/autofix` | `HARDENED` | Backup-first sourcemap handling (`.secopt-backup/<timestamp>/` unless `--allow-delete`), `.bak` backups on config edits, and `fixer_test.go`. |
 | `internal/scaffold` | `STABLE` | Retains 9 `//go:embed` hardened templates validated to zero findings against `internal/infra`. |
 | `internal/checksum` | `STABLE` | Retains streaming SHA-256 digester and constant-time `checksums.txt` verifier. |
 | `internal/hook` | `HARDENED` | Defaulted `agy` `PreToolUse` decision to `"deny"` on `critical` + `high`-confidence findings (`SECOPT_HOOK_MODE=ask` to prompt), moved cache to `UserCacheDir()/secopt/hook-state.json`, added `O_CREATE|O_EXCL` `.lock` file (`0600`, 10s stale TTL, 15s timeout) and `os.Lstat` symlink checks, expanded `agy_claude_hook_test.go`. |
 | `internal/report` | `HARDENED` | Added `RenderTextGrouped` (`--group-by-rule`), automatic non-TTY ANSI stripping, `NO_COLOR`/`--no-color` handling, and `report_test.go`. |
-| `.github/workflows/release.yml` | `NEW` | 6-target static `CGO_ENABLED=0` release workflow (`linux`, `darwin`, `windows` x `amd64`, `arm64`) with `checksums.txt`, `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`. |
-| `action.yml` | `NEW` | Composite GitHub Action with SHA-256-verified installation and SARIF 2.1.0 output. |
-| `BENCHMARK.md` | `NEW` | Empirical before/after scan results across `pallets/flask`, `pocketbase/pocketbase`, and `honojs/hono`. |
+| `BENCHMARK.md` | `NEW` | Empirical before/after scan results across `pallets/flask`, `pocketbase/pocketbase`, and `honojs/hono` (self-reported). |
 | `docs/indonesia-pdp-guide.md` | `NEW` | UU 27/2022 & PP 33/2026 hygiene checklist mapped to `secopt` checks. |
 
 ## Pre-1.0 Stability & Versioning Policy
@@ -108,5 +106,5 @@ Per [`VERSIONING.md`](../VERSIONING.md), `secopt` follows a strict `X.Y.Z` seman
 
 ## Verification Baseline
 
-- Aggregate statement coverage: **76.8%** across **14/14** Go packages, passing `go test -race`.
+- Aggregate statement coverage: **`85.0%`** across **14/14** Go packages (every package **`>= 77.0%`**), passing `go test -race`.
 - Real-world OSS benchmark: measured locally on `linux/amd64` against `pallets/flask`, `pocketbase/pocketbase`, and `honojs/hono` (see [`BENCHMARK.md`](../BENCHMARK.md)).

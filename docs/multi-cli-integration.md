@@ -1,9 +1,10 @@
 # Multi-CLI & CI/CD Integration
 
-Build the binary once from source (`./scripts/build.sh` or `pwsh ./scripts/build.ps1`), then install for any of the **9 supported targets**:
+Build `secopt` once from source (`./scripts/build.sh` or `pwsh ./scripts/build.ps1`), then install for any of the **8 supported installer targets**:
 
 ```bash
 ./scripts/install.sh --target all --dry-run
+./scripts/install.sh --target all
 ./scripts/install.sh --target agy
 ./scripts/install.sh --target claude
 ./scripts/install.sh --target gemini
@@ -14,28 +15,29 @@ Build the binary once from source (`./scripts/build.sh` or `pwsh ./scripts/build
 ./scripts/install.sh --target path
 ```
 
-To remove installed files cleanly, pass `--uninstall`:
+To remove installed files cleanly (both canonical `secopt` and legacy `security-optimize` paths), pass `--uninstall`:
 
 ```bash
 ./scripts/install.sh --target all --uninstall
 ./scripts/install.sh --target cursor --repo /path/to/repo --uninstall
 ```
 
-*(Note: `--target all` installs/uninstalls `agy`, `claude`, `gemini`, `codex`, `opencode`, and `path`. Repo-scoped targets `cursor` and `git-hook` require `--repo <path>`.)*
+*(Note: `--target all` installs/uninstalls `agy`, `claude`, `gemini`, `codex`, `opencode`, and `path`. Repo-scoped targets `cursor` and `git-hook` require `--repo <path>`. Doc-only targets `cursor`, `codex`, `opencode`, and `--dry-run` work before building `./bin/secopt`.)*
 
 ## Host Matrix
 
 | Host / Target | Mechanism | Notes |
 |---|---|---|
-| **Antigravity (`agy`)** | `plugin.json` + root `hooks.json` + `AGENTS.md` + `SKILL.md` | Strict protojson stdout (`PreToolUse`: default `"deny"` on `critical`+`high`-confidence, `"ask"` with `SECOPT_HOOK_MODE=ask`, `"allow"` otherwise; `PostToolUse`: `{}`; `Stop`: `"allow"`/`"continue"`) |
-| **Claude Code (`claude`)** | `.claude-plugin/plugin.json` + `hooks/hooks.json` + `SKILL.md` | Returns `block` or `systemMessage` with 24h session dedup cache |
-| **Gemini CLI (`gemini`)** | `gemini-extension.json` (`contextFileName: "AGENTS.md"`) + `SKILL.md` | Reads root `AGENTS.md` automatically |
-| **Codex (`codex`)** | `~/.codex/skills/security-optimize` (`SKILL.md` + `references/`) | Skill directory copied by installer |
-| **OpenCode (`opencode`)** | `~/.opencode/skills/security-optimize` (`SKILL.md` + `references/`) | Skill directory copied by installer |
-| **Cursor (`cursor`)** | `<repo>/.cursor/rules/security-optimize.mdc` | Copied from `rules/AGENTS.md` (requires `--repo`) |
-| **Git Hooks (`git-hook`)** | `<repo>/.git/hooks/pre-commit` | Executes `secopt gate --staged --fail-on high` (requires `--repo`; backs up any existing hook) |
-| **PATH (`path`)** | `~/.local/bin/secopt` | Standalone CLI binary on user `PATH` |
-| **GitHub Actions (`action.yml`)** | Composite action (`lustresense/secopt`) | Downloads release archive, verifies SHA-256 against `checksums.txt`, runs `secopt` with optional `sarif-file` (`SARIF 2.1.0`) output |
+| **Antigravity (`agy`)** | `~/.gemini/config/plugins/secopt` (`plugin.json` + root `hooks.json` + `AGENTS.md` + `SKILL.md`) | Strict protojson stdout (`PreToolUse`: default `"deny"` on `critical`+`high`-confidence, `"ask"` with `SECOPT_HOOK_MODE=ask`, `"allow"` otherwise; `PostToolUse`: `{}`; `Stop`: `"allow"`/`"continue"`) |
+| **Claude Code (`claude`)** | `~/.claude/plugins/secopt` (`.claude-plugin/plugin.json` + `hooks/hooks.json` + `SKILL.md`) | Returns `block` or `systemMessage` with 24h session dedup cache |
+| **Gemini CLI (`gemini`)** | `~/.gemini/extensions/secopt` + `~/.gemini/skills/secopt` (`gemini-extension.json`, `contextFileName: "AGENTS.md"`) | Reads root `AGENTS.md` automatically |
+| **Codex (`codex`)** | `~/.codex/skills/secopt` (`SKILL.md` + `references/`) | Skill directory copied by installer (no binary required) |
+| **OpenCode (`opencode`)** | `~/.opencode/skills/secopt` (`SKILL.md` + `references/`) | Skill directory copied by installer (no binary required) |
+| **Cursor (`cursor`)** | `<repo>/.cursor/rules/secopt.mdc` | Copied from `rules/AGENTS.md` (requires `--repo`, no binary required) |
+| **Git Hooks (`git-hook`)** | `<repo>/.git/hooks/pre-commit` | Executes `secopt gate --staged --fail-on high` (requires `--repo`; backs up any existing hook; safely quotes fallback binary path) |
+| **PATH (`path`)** | `~/.local/bin/secopt` | Standalone CLI binary built from source on user `PATH` |
+
+For CI/CD (GitHub Actions), build or install directly from source using `go install github.com/lustresense/secopt/cmd/secopt@v0.1.0` — see the SHA-pinned workflow example in [`../README.md`](../README.md).
 
 ## Hook Controls & State Storage
 

@@ -36,7 +36,7 @@
   </g>
   <text x="96" y="52" font-family="'Funnel Sans', system-ui, sans-serif" font-size="18" font-weight="700" fill="#E6F0F7">Multi-CLI Hook Lifecycle (v0.1.0)</text>
   <text x="96" y="70" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" fill="#93A8C4">secopt hook --event pre|post|stop --host auto|agy|claude|gemini|codex|portable|git</text>
-  <text x="1114" y="58" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" fill="#93A8C4">9 targets · 24h dedup · 0 LLM</text>
+  <text x="1114" y="58" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" fill="#93A8C4">8 targets · 24h dedup · 0 LLM</text>
   <line x1="44" y1="88" x2="1116" y2="88" stroke="#22324D" stroke-width="1"/>
 
   <!-- Column headers -->
@@ -49,7 +49,7 @@
   <rect x="44" y="138" width="184" height="96" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
   <text x="136" y="166" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="14" font-weight="700" fill="#E6F0F7">Hook Payload</text>
   <text x="136" y="186" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11.5" fill="#93A8C4">stdin JSON auto-detect</text>
-  <text x="136" y="204" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#E6F0F7">9 targets: agy · claude</text>
+  <text x="136" y="204" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10" fill="#E6F0F7">8 targets: agy · claude</text>
   <text x="136" y="219" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">gemini · codex · opencode · cursor</text>
 
   <!-- 01: Kill-Switch Bypass -->
@@ -94,7 +94,7 @@
   <rect x="506" y="296" width="320" height="82" rx="8" fill="#142038" stroke="#3B5275" stroke-width="1.5"/>
   <text x="666" y="322" text-anchor="middle" font-family="'Funnel Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#E6F0F7">Claude · Gemini · Codex · Portable · Git</text>
   <text x="666" y="342" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11" fill="#93A8C4">Pre/Post edit checks + Stop diff gate</text>
-  <text x="666" y="361" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">git-hook · path · action.yml (9 targets total)</text>
+  <text x="666" y="361" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9.5" fill="#93A8C4">git-hook · path · CI (8 installer targets)</text>
 
   <!-- 04: Decisions -->
   <!-- PASS / Allow -->

@@ -2,6 +2,7 @@ package livecheck
 
 import (
 	"context"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -356,6 +357,128 @@ func TestRunConfirmTargetProbesSensitivePaths(t *testing.T) {
 
 	if _, err := Run(context.Background(), Options{TargetURL: "ftp://example.com"}); err == nil {
 		t.Errorf("expected error for non-http(s) URL scheme")
+	}
+}
+
+func TestSSRFExtendedPrefixesAndSPACatchAll(t *testing.T) {
+	extraBlocked := []string{
+		"100.64.0.1:8080",
+		"100.127.255.254:443",
+		"[::ffff:100.64.0.1]:80",
+		"0.1.2.3:80",
+		"192.0.0.1:80",
+		"192.0.2.1:80",
+		"198.18.0.1:80",
+		"198.51.100.1:80",
+		"203.0.113.1:80",
+		"240.0.0.1:80",
+		"255.255.255.255:80",
+		"[2001:db8::1]:443",
+	}
+	for _, addr := range extraBlocked {
+		if err := safeDialControl("tcp", addr, nil); err == nil {
+			t.Errorf("expected safeDialControl to block %s, got nil", addr)
+		}
+	}
+
+	// SPA catch-all returning HTTP 200 text/html for /.env and /.git/HEAD must NOT trigger LIVE-HTTP-005.
+	spa := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/_/", "/.env", "/.git/HEAD":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("<!doctype html><html><body>SPA</body></html>"))
+		default:
+			w.WriteHeader(http.StatusOK)
+		}
+	}))
+	defer spa.Close()
+
+	findings, err := Run(context.Background(), Options{
+		TargetURL:     spa.URL,
+		AllowPrivate:  true,
+		ConfirmTarget: true,
+		SkipDNS:       true,
+	})
+	if err != nil {
+		t.Fatalf("SPA Run failed: %v", err)
+	}
+	for _, f := range findings {
+		if f.RuleID == "LIVE-HTTP-005" {
+			t.Errorf("SPA HTML 200 catch-all must not trigger LIVE-HTTP-005: %+v", f)
+		}
+	}
+
+	// Detached commit SHA in /.git/HEAD (plain text) MUST trigger CRITICAL LIVE-HTTP-005.
+	detached := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/.git/HEAD" {
+			w.Header().Set("Content-Type", "text/plain")
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("0123456789abcdef0123456789abcdef01234567\n"))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer detached.Close()
+
+	findings, err = Run(context.Background(), Options{
+		TargetURL:     detached.URL,
+		AllowPrivate:  true,
+		ConfirmTarget: true,
+		SkipDNS:       true,
+		SkipHealth:    true,
+	})
+	if err != nil {
+		t.Fatalf("detached HEAD Run failed: %v", err)
+	}
+	var saw005 bool
+	for _, f := range findings {
+		if f.RuleID == "LIVE-HTTP-005" && f.Severity == model.SevCritical {
+			saw005 = true
+		}
+	}
+	if !saw005 {
+		t.Errorf("expected CRITICAL LIVE-HTTP-005 for detached commit SHA, got %+v", findings)
+	}
+
+	// probeTLS against unreachable loopback refuses without AllowPrivate and emits LIVE-TLS-001.
+	metas := metaByID(LiveRuleMetas())
+	if tlsFindings := probeTLS("127.0.0.1:1", "localhost", false, metas); len(tlsFindings) != 1 || tlsFindings[0].RuleID != "LIVE-TLS-001" {
+		t.Errorf("expected LIVE-TLS-001 on refused TLS dial, got %+v", tlsFindings)
+	}
+}
+
+func TestLookupCAARecordsLocalUDPServer(t *testing.T) {
+	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pc.Close()
+
+	go func() {
+		buf := make([]byte, 512)
+		n, addr, rerr := pc.ReadFrom(buf)
+		if rerr != nil || n < 12 {
+			return
+		}
+		resp := append([]byte{}, buf[:n]...)
+		resp[2] = 0x81 // QR=1, RD=1
+		resp[3] = 0x80 // RA=1
+		resp[6] = 0
+		resp[7] = 1 // ANCOUNT=1
+		rdata := append([]byte{0, 5}, []byte("issue")...)
+		rdata = append(rdata, []byte("digicert.com")...)
+		resp = append(resp, 0xC0, 0x0C, 0x01, 0x01, 0x00, 0x01, 0, 0, 0, 60, 0, byte(len(rdata)))
+		resp = append(resp, rdata...)
+		_, _ = pc.WriteTo(resp, addr)
+	}()
+
+	caas, err := lookupCAARecords("example.com", pc.LocalAddr().String())
+	if err != nil {
+		t.Fatalf("lookupCAARecords failed: %v", err)
+	}
+	if !slices.Equal(caas, []string{"issue digicert.com"}) {
+		t.Fatalf("unexpected CAA records: %v", caas)
 	}
 }
 

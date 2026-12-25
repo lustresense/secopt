@@ -1,19 +1,19 @@
 <p align="center">
-  <img src="assets/secopt-banner.png" alt="Secopt banner" width="100%" />
+  <img src="assets/secopt-banner.png" alt="Secopt - Security Optimizer banner" width="100%" />
 </p>
 
-<h1 align="center">Secopt (Security Optimizer)</h1>
+<h1 align="center">Secopt - Security Optimizer</h1>
 
 <p align="center">
-  Offline, blocking deterministic security gate for AI coding CLIs (Antigravity, Claude Code, Gemini CLI, Codex, OpenCode, Cursor) and Git hooks.<br />
-  1 static Go binary, 0 external dependencies, 0 Python, 0 LLM tokens.
+  Offline, blocking deterministic security plugin and inner-loop gate for AI coding CLIs (Antigravity, Claude Code, Gemini CLI, Codex, OpenCode, Cursor) and Git hooks.<br />
+  Pure Go 1.24 stdlib built from source, 0 external dependencies, 0 Python, 0 LLM tokens, 0 prebuilt <code>.exe</code> releases.
 </p>
 
 <p align="center">
   <a href="#stability-versioning--verification-status"><img src="https://img.shields.io/badge/version-0.1.0-45C4E0?style=flat-square&labelColor=0B1220&color=45C4E0" alt="Version 0.1.0" /></a>
   <a href="go.mod"><img src="https://img.shields.io/badge/go.mod-0%20external%20deps-22324D?style=flat-square&labelColor=0B1220&color=22324D" alt="Zero external dependencies" /></a>
   <a href="#when-to-use-secopt-vs-other-tools"><img src="https://img.shields.io/badge/runtime-offline%20%7C%200%20LLM-22324D?style=flat-square&labelColor=0B1220&color=22324D" alt="Zero LLM runtime" /></a>
-  <a href="BENCHMARK.md"><img src="https://img.shields.io/badge/rules-179%20deterministic-22324D?style=flat-square&labelColor=0B1220&color=22324D" alt="179 deterministic rules" /></a>
+  <a href="skills/security-optimize/references/rule-catalog.md"><img src="https://img.shields.io/badge/rules-179%20deterministic-22324D?style=flat-square&labelColor=0B1220&color=22324D" alt="179 deterministic rules" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-22324D?style=flat-square&labelColor=0B1220&color=22324D" alt="Apache-2.0 License" /></a>
 </p>
 
@@ -37,6 +37,7 @@ The logo deliberately flips a shovel's anatomy upside down:
 
 - **Offline first:** Every scan, calibration, autofix, and scaffold runs locally with zero telemetry and zero source-code uploads.
 - **Zero external dependencies:** Built with Go 1.24 stdlib only (`CGO_ENABLED=0`), no Python runtime, and no runtime LLM calls.
+- **Pure AI-agent plugin (source-built):** `secopt` is built locally from source for AI coding harnesses and Git hooks — no prebuilt `.exe` or archive release downloads.
 - **Deterministic exit codes:** Same input produces the same findings and exit code (`0` pass, `1` findings at or above `--fail-on`, `2` operational or SSRF error, `3` anti-tamper failure).
 - **Honest scope:** `secopt` is an inner-loop gate for AI coding hooks and Git pre-commit checks. Pair it with dedicated CI taint analysis, git-history secret scanners, and dependency CVE tools rather than expecting one tool to cover every layer.
 
@@ -46,7 +47,7 @@ The logo deliberately flips a shovel's anatomy upside down:
 
 | Tool | Primary strength | Network / Runtime | Where `secopt` wins | When to pair it |
 | --- | --- | --- | --- | --- |
-| **secopt** | Blocking pre-edit/pre-commit gate across 6 AI CLIs + Git hooks + 10 infra blueprint pitfalls | Offline, 1 static Go binary, 0 LLM tokens | Deterministic blocking across AI harnesses, zero setup, anti-tamper Git gate | Use as the inner-loop gate before heavier CI scanners |
+| **secopt** | Blocking pre-edit/pre-commit gate across 6 AI CLIs + Git hooks + 10 infra blueprint pitfalls | Offline, Go stdlib built from source, 0 LLM tokens | Deterministic blocking across AI harnesses, zero external deps, anti-tamper Git gate | Use as the inner-loop gate before heavier CI scanners |
 | **Opengrep / Semgrep** | Cross-function AST patterns and taint-style SAST | Local CLI (rules may fetch remotely) | Lower overhead in AI hooks, zero Python/external deps | Pair in CI for deep framework taint analysis |
 | **Betterleaks / Gitleaks** | High-recall secret detection across full git history | Local Go binary | Unified gate covering SAST, crypto, infra, and anti-tamper beyond secrets | Pair in CI for full git-history secret sweeps |
 | **Trivy** | Dependency CVEs (SCA), container images, SBOMs | Local CLI (downloads vuln DB) | Instant offline execution with zero DB downloads | Pair in CI for lockfile CVEs and container scanning |
@@ -54,28 +55,22 @@ The logo deliberately flips a shovel's anatomy upside down:
 
 ## Quick start
 
-### Option 1: Prebuilt binary (recommended, no Go or `gcc` needed)
+### Option 1 (Recommended): AI Agent Plugin from Source (Zero-CGO, no `gcc` required)
 
-Download the archive for your OS/architecture (`linux`/`darwin`/`windows`, `amd64`/`arm64`) and `checksums.txt` from [GitHub Releases](https://github.com/lustresense/secopt/releases), then verify in constant time:
-
-```bash
-secopt verify-hash ./secopt --checksums ./checksums.txt
-```
-
-### Option 2: `go install`
-
-```bash
-go install github.com/lustresense/secopt/cmd/secopt@latest
-```
-
-### Option 3: Static build from source (Zero-CGO, no `gcc` required)
+Requires Go 1.24+. `./scripts/build.sh` runs `go vet`, `go test -race`, builds host-native `./bin/secopt` (`CGO_ENABLED=0`), writes LF `bin/checksums.txt`, and verifies SHA-256 in constant time via `secopt verify-hash`.
 
 ```bash
 git clone https://github.com/lustresense/secopt.git
 cd secopt
-./scripts/build.sh            # builds static ./bin/secopt (CGO_ENABLED=0)
-# ./scripts/build.sh --all    # cross-compiles all 6 OS/arch targets + checksums.txt
-# ./scripts/build.sh --test   # runs go vet + go test -race before building
+./scripts/build.sh
+./scripts/install.sh --target all --dry-run
+./scripts/install.sh --target all
+```
+
+### Option 2: `go install` (Go 1.24+)
+
+```bash
+go install github.com/lustresense/secopt/cmd/secopt@v0.1.0
 ```
 
 ### Common commands
@@ -98,17 +93,12 @@ secopt all . --baseline .secopt-baseline.json
 # Anti-tamper Git gate (exit 3 on suppression pragmas or policy weakening)
 secopt gate . --staged --fail-on high --provenance-out provenance.json
 
-# 5 deterministic safe fixers (dry-run and backup-first by default)
-secopt fix . --dry-run
-secopt fix . --apply
-# Pass --allow-delete to permanently delete .map sourcemaps instead of moving to .secopt-backup/<ts>/
-
-# Hardened infra templates (9 embedded templates, 10 blueprint corrections applied)
+# Generate 9 hardened infra templates (0 findings against internal/infra)
 secopt scaffold --type all --domain example.com --port 8090 --user appuser --out ./deploy
 
 # Live HTTP/TLS/DNS probe (SSRF-guarded by default)
 secopt live https://example.com --confirm-target
-# Local staging target (explicitly opt into loopback/private/link-local IPs):
+# Local staging target (explicitly opt into loopback/private/link-local/CGNAT IPs):
 secopt live http://127.0.0.1:8080 --allow-private --skip-dns
 ```
 
@@ -134,7 +124,7 @@ See [`docs/cli-reference.md`](docs/cli-reference.md) for the complete flag matri
 
 ## Architecture Overview
 
-`secopt` runs as a single static Go 1.24 binary (`cmd/secopt`, `CGO_ENABLED=0`) backed by 13 zero-dependency internal packages and 179 built-in rules (128 code/SAST/crypto/secrets/language/cross-file rules, 32 infra/blueprint rules, and 19 livecheck/gate rules).
+`secopt` runs as a single static Go 1.24 binary built from source (`cmd/secopt`, `CGO_ENABLED=0`) backed by 13 zero-dependency internal packages and 179 built-in rules (128 code/SAST/crypto/secrets/language/cross-file rules, 32 infra/blueprint rules, and 19 livecheck/gate rules).
 
 <p align="center">
   <img src="docs/diagrams/architecture-v0.1.svg" alt="Secopt v0.1.0 architecture overview" width="100%" />
@@ -143,8 +133,6 @@ See [`docs/cli-reference.md`](docs/cli-reference.md) for the complete flag matri
 Read the full package map and self-security invariants in [`docs/architecture.md`](docs/architecture.md).
 
 ## How the Pipeline Works
-
-`secopt all [path]` chains calibration, parallel rule scanning (bounded worker pool with stateful multiline comment and Python docstring stripping), infrastructure auditing, and Git diff gating into a single deterministic pass with optional baseline filtering and SARIF 2.1.0 output.
 
 <p align="center">
   <img src="docs/diagrams/pipeline-flow.svg" alt="secopt all pipeline flow" width="100%" />
@@ -167,7 +155,7 @@ Key hook environment controls:
 
 ## Anti-Tamper Git Gate
 
-`secopt gate` runs a shell-free `git diff` risk classifier alongside anti-tamper checks (`GATE-TMP-001..005`), including semantic JSON config policy comparison (`GATE-TMP-005`) and agent instruction file scans (`AGENTS.md`, `SKILL.md`, `CLAUDE.md`, `.cursorrules`, `GEMINI.md`). Tamper findings exit with code `3` and are **never** suppressed by `--baseline`.
+`secopt gate` runs a shell-free `git diff` risk classifier alongside anti-tamper checks (`GATE-TMP-001..005`), including semantic JSON config policy comparison (`GATE-TMP-005`) and agent instruction file scans (`AGENTS.md`, `SKILL.md`, `CLAUDE.md`, `.cursorrules`, `GEMINI.md`). Valid starter `.secopt.json` files from `secopt init` pass cleanly; policy weakening exits with code `3` and is **never** suppressed by `--baseline`.
 
 <p align="center">
   <img src="docs/diagrams/gate-exit-flow.svg" alt="secopt gate exit code flow" width="100%" />
@@ -183,6 +171,10 @@ Key hook environment controls:
 4. `FIX-SOURCEMAP-CLEAN`: `.map` source-map backup-move into `.secopt-backup/<timestamp>/` (pass `--allow-delete` for permanent removal)
 5. `FIX-ADMIN-HINT`: Admin UI default password hint removal
 
+<p align="center">
+  <img src="docs/diagrams/fix-scaffold-flow.svg" alt="secopt fix and scaffold flow" width="100%" />
+</p>
+
 ## Configuration (`.secopt.json`)
 
 Canonical config files are merged in order: `~/.config/secopt/config.json` (`%APPDATA%\secopt\config.json` on Windows), `<repo>/.secopt.json`, and `<repo>/.secopt.local.json`. Legacy `.security-optimize*.json` paths remain supported with a deprecation notice on `stderr`.
@@ -193,9 +185,9 @@ Canonical config files are merged in order: `~/.config/secopt/config.json` (`%AP
 
 See [`docs/configuration.md`](docs/configuration.md) for the full schema and RE2 custom rule syntax.
 
-## Multi-CLI Install & Uninstall (9 Targets)
+## Multi-CLI Install & Uninstall (8 Targets)
 
-Supported targets across the installer and CI action are: `agy`, `claude`, `gemini`, `codex`, `opencode`, `cursor`, `git-hook`, `path`, and `action.yml` (GitHub Actions).
+Supported installer targets are: `agy`, `claude`, `gemini`, `codex`, `opencode`, `cursor`, `git-hook`, and `path` (plus meta-target `all`). Canonical install directories use `secopt`, and `--uninstall` cleans up both `secopt` and legacy `security-optimize` paths.
 
 ```bash
 # Preview and install across AI CLIs / Git hooks / PATH
@@ -204,17 +196,17 @@ Supported targets across the installer and CI action are: `agy`, `claude`, `gemi
 ./scripts/install.sh --target cursor --repo /path/to/repo
 ./scripts/install.sh --target git-hook --repo /path/to/repo
 
-# Uninstall cleanly
+# Uninstall cleanly (canonical + legacy paths)
 ./scripts/install.sh --target all --uninstall
 ./scripts/install.sh --target cursor --repo /path/to/repo --uninstall
 # Windows: scripts\install.ps1 -Target all -Uninstall
 ```
 
-`--target all` installs or uninstalls `agy`, `claude`, `gemini`, `codex`, `opencode`, and `path`. Repo-scoped targets `cursor` and `git-hook` require `--repo <path>`. See [`docs/multi-cli-integration.md`](docs/multi-cli-integration.md) for host-specific details.
+`--target all` installs or uninstalls `agy`, `claude`, `gemini`, `codex`, `opencode`, and `path`. Repo-scoped targets `cursor` and `git-hook` require `--repo <path>`. Doc-only targets (`cursor`, `codex`, `opencode`) and `--dry-run` work even before building `./bin/secopt`. See [`docs/multi-cli-integration.md`](docs/multi-cli-integration.md) for host-specific details.
 
-## GitHub Actions (SARIF Code Scanning)
+## GitHub Actions CI (Source-Built + SARIF)
 
-`action.yml` downloads the matching release archive, verifies SHA-256 against `checksums.txt`, runs `secopt`, and writes a `SARIF 2.1.0` report when `sarif-file` is set.
+Run `secopt` directly from source inside GitHub Actions without downloading external binary archives:
 
 ```yaml
 name: secopt
@@ -228,31 +220,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: ./action.yml
         with:
-          args: "all ."
-          fail-on: "high"
-          sarif-file: "secopt.sarif"
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Run secopt from source
+        run: |
+          go install github.com/lustresense/secopt/cmd/secopt@v0.1.0
+          secopt all . --fail-on high --format sarif --out secopt.sarif
       - if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
         with:
           sarif_file: secopt.sarif
 ```
 
 ## Stability, Versioning & Verification Status
 
-- Pre-1.0 release (`v0.1.0`, `Y=1`): `14/14` Go packages pass `go test -race` with `76.8%` statement coverage on Linux (`linux/amd64`).
-- Empirical OSS benchmarks: measured on `linux/amd64` against `pallets/flask` (`1.44 s`, `0 / 2` Crit/High), `pocketbase/pocketbase` (`6.18 s`, `2 / 17` Crit/High), and `honojs/hono` (`3.45 s`, `0 / 8` Crit/High). See [`BENCHMARK.md`](BENCHMARK.md) for before/after breakdowns.
-- Verification disclosures: the score progression (`44 -> 78 -> 90 -> 100/100`) is an **internal audit claim not yet validated on a live external web deployment**. Native Windows and macOS runtime runs await GitHub Actions CI verification.
-- Versioning policy: per [`VERSIONING.md`](VERSIONING.md), `secopt` uses strict `X.Y.Z` semantic versioning. Major version **`1.0.0` (`X`) is reserved for the maintainer (`lustresense`)**; contributors and AI coding agents must not increment `X`.
+- **Pre-1.0 release (`v0.1.0`, `Y=1`):** Pure Go 1.24 stdlib (`0` external `go.mod` dependencies, `0` `.py`, `0` `.exe` committed).
+- **Measured verification baseline (`linux/amd64`):**
+  - `go vet ./...`: PASS (exit `0`)
+  - `go test -race -count=1 ./...`: **14/14** packages PASS
+  - Statement coverage (`go test -coverprofile`): **`85.0%`** aggregate, every package **`>= 77.0%`** (`77.0%`–`92.6%`)
+  - Built-in catalog: **179** deterministic rules across **13** CLI subcommands
+  - Self-calibration (`secopt calibrate .`): `scale=cli-tool`, `languages=[go, shell_ci]`, `infra_stacks=[github-actions]`
+  - Self-scan (`secopt all . --no-color`): PASS (exit `0`)
+- **Empirical OSS benchmarks:** Previously measured on `linux/amd64` against `pallets/flask`, `pocketbase/pocketbase`, and `honojs/hono` (see [`BENCHMARK.md`](BENCHMARK.md); self-reported external repo scans).
+- **Scope disclosures:** Native Windows and macOS runtime checks are verified via GitHub Actions CI (`cross-platform-smoke`). Validation against live external web deployments is still pending.
+- **Versioning policy:** Per [`VERSIONING.md`](VERSIONING.md), `secopt` uses strict `X.Y.Z` semantic versioning. Major version **`1.0.0` (`X`) is reserved exclusively for `@lustresense`**; contributors and AI coding agents must not increment `X`.
 
 ## Origin, Status & Safety Notice
 
-`secopt` is an offline, deterministic Go implementation (Go 1.24 stdlib only, zero external `go.mod` dependencies, zero Python, zero LLM calls). It sends no telemetry or source code over the network and contains no prompt-injection or jailbreak payloads. Active HTTP probing of sensitive paths (`/_/`, `/.env`, `/.git/HEAD`) in `secopt live` requires explicit `--confirm-target` opt-in, and non-public IP targets are blocked by SSRF dial controls unless `--allow-private` is passed.
+`secopt` is an offline, deterministic Go implementation (Go 1.24 stdlib only, zero external `go.mod` dependencies, zero Python, zero LLM calls). It sends no telemetry or source code over the network and contains no prompt-injection or jailbreak payloads. Active HTTP probing of sensitive paths (`/_/`, `/.env`, `/.git/HEAD`) in `secopt live` requires explicit `--confirm-target` opt-in (and ignores SPA HTML 200 catch-all responses), while non-public IP targets (including loopback, private, link-local/metadata, multicast, unspecified, and RFC 6598 CGNAT `100.64.0.0/10`) are blocked by SSRF dial controls unless `--allow-private` is passed.
 
 ## Visual Identity & Brand Guidelines
 
-The `secopt` visual identity (`visual-style/` and `assets/`) is **official and locked**. See [`visual-style/README.md`](visual-style/README.md) and [`visual-style/visual-style.md`](visual-style/visual-style.md) for the approved navy/cyan palette tokens, typography, and diagram grammar. Contributors and AI coding agents may not alter brand assets, logo geometry, or files inside `visual-style/` without explicit `@lustresense` approval.
+The `secopt` visual identity (`visual-style/` and `assets/`) is **official and locked**. See [`visual-style/README.md`](visual-style/README.md) and [`visual-style/visual-style.md`](visual-style/visual-style.md) for the approved navy/cyan palette tokens (`#0B1220`, `#45C4E0`), typography (`Funnel Sans`, `Hanken Grotesk`, `IBM Plex Mono`), and diagram grammar. Contributors and AI coding agents may not alter brand assets, logo geometry, or files inside `visual-style/` without explicit `@lustresense` approval.
 
 ## License & Attribution (Apache-2.0 + NOTICE)
 
@@ -260,10 +264,9 @@ Licensed under the [Apache License, Version 2.0](LICENSE). Copyright 2026 Lustre
 
 Per [`NOTICE`](NOTICE) and Section 4(d) of Apache-2.0, any redistribution or derivative work must retain the `NOTICE` file. `secopt` adapts rule identifiers (`LegacyAlias`) and definitions for `SAST-001..SAST-025` and `CRY-001..CRY-012` from Anthropic's `claude-plugins-official` (`security-guidance` plugin, Apache-2.0). All Go RE2 matchers, two-stage window checks, and engine logic were reimplemented from scratch in Go stdlib with no Python source code copied verbatim. See [`docs/license-audit.md`](docs/license-audit.md) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full details.
 
-## Documentation & Benchmarks
+## Documentation & Governance
 
-- [`BENCHMARK.md`](BENCHMARK.md): Empirical scan benchmarks on `pocketbase/pocketbase`, `pallets/flask`, and `honojs/hono`
-- [`VERSIONING.md`](VERSIONING.md): Strict `X.Y.Z` semantic versioning policy and single-source-of-truth checklist
-- [`docs/architecture.md`](docs/architecture.md) | [`docs/cli-reference.md`](docs/cli-reference.md) | [`docs/configuration.md`](docs/configuration.md) | [`docs/multi-cli-integration.md`](docs/multi-cli-integration.md)
-- [`docs/indonesia-pdp-guide.md`](docs/indonesia-pdp-guide.md): Practical UU 27/2022 PDP and PP 33/2026 technical hygiene checklist
-- [`docs/license-audit.md`](docs/license-audit.md) | [`NOTICE`](NOTICE) | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+- **Agent & Skill Guides:** [`AGENTS.md`](AGENTS.md) | [`skills/security-optimize/SKILL.md`](skills/security-optimize/SKILL.md) | [`skills/security-optimize/references/rule-catalog.md`](skills/security-optimize/references/rule-catalog.md) | [`skills/security-optimize/references/blueprint-pitfalls.md`](skills/security-optimize/references/blueprint-pitfalls.md) | [`skills/security-optimize/references/anti-overengineering.md`](skills/security-optimize/references/anti-overengineering.md)
+- **Technical Reference:** [`docs/architecture.md`](docs/architecture.md) | [`docs/cli-reference.md`](docs/cli-reference.md) | [`docs/configuration.md`](docs/configuration.md) | [`docs/multi-cli-integration.md`](docs/multi-cli-integration.md) | [`docs/indonesia-pdp-guide.md`](docs/indonesia-pdp-guide.md) | [`BENCHMARK.md`](BENCHMARK.md)
+- **Project Governance:** [`CONTRIBUTING.md`](CONTRIBUTING.md) | [`SECURITY.md`](SECURITY.md) | [`SUPPORT.md`](SUPPORT.md) | [`CHANGELOG.md`](CHANGELOG.md) | [`VERSIONING.md`](VERSIONING.md)
+- **Licensing & Attribution:** [`LICENSE`](LICENSE) | [`NOTICE`](NOTICE) | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | [`docs/license-audit.md`](docs/license-audit.md)

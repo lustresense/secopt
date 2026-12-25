@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -350,5 +351,153 @@ func TestInfraScaffoldVerifyHashAndAll(t *testing.T) {
 	code, _, errOut = runCLI("all", "--no-color", dir)
 	if code != model.ExitOK {
 		t.Fatalf("all exit=%d stderr=%s", code, errOut)
+	}
+}
+
+func TestCLIGateInitCleanAndWeakenTamper(t *testing.T) {
+	dir := t.TempDir()
+	// Non-git dir returns operational error.
+	if code, _, _ := runCLI("gate", "--no-color", dir); code != model.ExitOperational {
+		t.Fatalf("gate non-git exit=%d, want %d", code, model.ExitOperational)
+	}
+
+	gitCmd := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
+	}
+	gitCmd("init", "-q")
+	gitCmd("config", "user.email", "ci@secopt.local")
+	gitCmd("config", "user.name", "CI")
+	_ = os.WriteFile(filepath.Join(dir, "README.md"), []byte("ok\n"), 0o600)
+	gitCmd("add", "README.md")
+	gitCmd("commit", "-q", "-m", "init")
+
+	// secopt init + git add .secopt.json -> gate --staged MUST EXIT 0.
+	if code, _, errOut := runCLI("init", dir); code != model.ExitOK {
+		t.Fatalf("init failed: %d %s", code, errOut)
+	}
+	gitCmd("add", ".secopt.json")
+	provPath := filepath.Join(t.TempDir(), "prov.json")
+	if code, out, errOut := runCLI("gate", "--staged", "--provenance-out", provPath, "--no-color", dir); code != model.ExitOK {
+		t.Fatalf("gate after init exit=%d, want 0\nout=%s\nstderr=%s", code, out, errOut)
+	}
+	if _, err := os.Stat(provPath); err != nil {
+		t.Fatalf("expected provenance file written: %v", err)
+	}
+
+	// Commit clean starter config.
+	gitCmd("commit", "-q", "-m", "add config")
+
+	// Weakening disable_rules -> gate --staged MUST EXIT 3 (Tamper).
+	raw, _ := os.ReadFile(filepath.Join(dir, ".secopt.json"))
+	weakened := strings.Replace(string(raw), `"disable_rules": []`, `"disable_rules": ["SAST-004"]`, 1)
+	_ = os.WriteFile(filepath.Join(dir, ".secopt.json"), []byte(weakened), 0o600)
+	gitCmd("add", ".secopt.json")
+	if code, out, _ := runCLI("gate", "--staged", "--no-color", dir); code != model.ExitTamper {
+		t.Fatalf("gate weakened config exit=%d, want %d\nout=%s", code, model.ExitTamper, out)
+	}
+
+	// Full all pipeline on tampered repo returns ExitTamper.
+	if code, _, _ := runCLI("all", "--no-color", dir); code != model.ExitTamper {
+		t.Fatalf("all on tampered repo exit=%d, want %d", code, model.ExitTamper)
+	}
+}
+
+func TestCLIHookFixApplyAndVerifyHashChecksums(t *testing.T) {
+	// hook subcommand stdin/stdout roundtrip.
+	origStdin := os.Stdin
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = w.WriteString(`{"hookEventName":"PreToolUse","toolCall":{"name":"write_file","args":{"TargetFile":"a.go","CodeContent":"package a\n"}}}`)
+	_ = w.Close()
+	os.Stdin = r
+	code, out, errOut := runCLI("hook", "--host", "agy", "--event", "pre")
+	os.Stdin = origStdin
+	_ = r.Close()
+	if code != model.ExitOK || !strings.Contains(out, `"decision":"allow"`) {
+		t.Fatalf("hook CLI failed: code=%d out=%q err=%q", code, out, errOut)
+	}
+
+	// hook invalid --block-on returns ExitOperational.
+	if code, _, _ := runCLI("hook", "--block-on", "bogus"); code != model.ExitOperational {
+		t.Fatalf("hook invalid block-on exit=%d, want %d", code, model.ExitOperational)
+	}
+
+	// fix --apply moves sourcemap to .secopt-backup, then --allow-delete removes permanently.
+	dir := t.TempDir()
+	distDir := filepath.Join(dir, "dist")
+	_ = os.MkdirAll(distDir, 0o755)
+	mapPath := filepath.Join(distDir, "app.js.map")
+	_ = os.WriteFile(mapPath, []byte("{}"), 0o600)
+	if code, out, errOut := runCLI("fix", "--apply", "--only", "FIX-SOURCEMAP-CLEAN", dir); code != model.ExitOK || !strings.Contains(out, "backup-move") {
+		t.Fatalf("fix --apply backup-move failed: code=%d out=%q err=%q", code, out, errOut)
+	}
+	if _, err := os.Stat(mapPath); !os.IsNotExist(err) {
+		t.Fatalf("expected original sourcemap to be moved")
+	}
+
+	// Second sourcemap removed permanently with --allow-delete.
+	_ = os.WriteFile(mapPath, []byte("{}"), 0o600)
+	if code, out, errOut := runCLI("fix", "--apply", "--allow-delete", "--only", "FIX-SOURCEMAP-CLEAN", dir); code != model.ExitOK || !strings.Contains(out, "delete") {
+		t.Fatalf("fix --apply --allow-delete failed: code=%d out=%q err=%q", code, out, errOut)
+	}
+
+	// verify-hash via checksums.txt.
+	sample := filepath.Join(dir, "bin.dat")
+	_ = os.WriteFile(sample, []byte("secopt-test"), 0o600)
+	code, hashOut, errOut := runCLI("verify-hash", sample)
+	if code != model.ExitOK {
+		t.Fatalf("verify-hash hash exit=%d stderr=%s", code, errOut)
+	}
+	sumFile := filepath.Join(dir, "checksums.txt")
+	digest := strings.Fields(hashOut)[0]
+	_ = os.WriteFile(sumFile, []byte(digest+"  bin.dat\n"), 0o600)
+	if code, out, errOut := runCLI("verify-hash", "--checksums", sumFile, sample); code != model.ExitOK || !strings.Contains(out, "OK:") {
+		t.Fatalf("verify-hash checksums failed: code=%d out=%q err=%q", code, out, errOut)
+	}
+	if code, _, _ := runCLI("verify-hash"); code != model.ExitOperational {
+		t.Fatalf("verify-hash missing arg exit=%d, want %d", code, model.ExitOperational)
+	}
+
+	// scaffold --force overwrites existing file cleanly.
+	scafDir := t.TempDir()
+	if code, _, errOut := runCLI("scaffold", "--type", "robots", "--out", scafDir); code != model.ExitOK {
+		t.Fatalf("scaffold initial failed: %d %s", code, errOut)
+	}
+	if code, _, errOut := runCLI("scaffold", "--type", "robots", "--force", "--out", scafDir); code != model.ExitOK {
+		t.Fatalf("scaffold --force failed: %d %s", code, errOut)
+	}
+
+	// splitCSV & toUpperSet edge cases.
+	if got := splitCSV(" go , , js_ts "); len(got) != 2 || got[0] != "go" || got[1] != "js_ts" {
+		t.Errorf("unexpected splitCSV: %v", got)
+	}
+	if m := toUpperSet([]string{"a", "b"}); !m["A"] || !m["B"] {
+		t.Errorf("unexpected toUpperSet: %v", m)
+	}
+
+	// scan --lang --only --changed-only + applyConfigToFindings.
+	scanDir := t.TempDir()
+	_ = os.WriteFile(filepath.Join(scanDir, "a.js"), []byte("const h = el.innerHTML;\nel.innerHTML = user;\n"), 0o600)
+	_ = os.WriteFile(filepath.Join(scanDir, ".secopt.json"), []byte(`{"disable_rules":["SAST-001"],"severity_overrides":{"JS-001":"low"}}`), 0o600)
+	if code, _, errOut := runCLI("scan", "--lang", "js_ts", "--only", "JS-001", "--fail-on", "high", "--no-color", scanDir); code != model.ExitOK {
+		t.Fatalf("scan --lang/--only with override exit=%d stderr=%s", code, errOut)
+	}
+	if code, out, errOut := runCLI("calibrate", "--format", "json", scanDir); code != model.ExitOK || !strings.Contains(out, `"scale"`) {
+		t.Fatalf("calibrate json failed: code=%d stderr=%s", code, errOut)
+	}
+	if code, _, _ := runCLI("scan", "--fail-on", "bogus", scanDir); code != model.ExitOperational {
+		t.Fatalf("scan invalid fail-on exit=%d, want %d", code, model.ExitOperational)
+	}
+	if code, _, _ := runCLI("infra", "--fail-on", "bogus", scanDir); code != model.ExitOperational {
+		t.Fatalf("infra invalid fail-on exit=%d, want %d", code, model.ExitOperational)
+	}
+	if code, _, _ := runCLI("fix", "--format", "md", scanDir); code != model.ExitOK {
+		t.Fatalf("fix md exit=%d, want 0", code)
 	}
 }

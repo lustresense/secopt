@@ -36,6 +36,27 @@ func TestBaseline_SaveLoadAndFilter(t *testing.T) {
 			if _, err := LoadBaseline(link); err == nil {
 				t.Errorf("LoadBaseline must refuse symlink")
 			}
+			if err := SaveBaseline(link, []Finding{known}); err == nil {
+				t.Errorf("SaveBaseline must refuse symlink")
+			}
 		}
+	}
+
+	// ParseSeverity covers all valid and invalid values.
+	for _, s := range []string{"critical", "high", "medium", "low", "info", "none", " HIGH "} {
+		if _, ok := ParseSeverity(s); !ok {
+			t.Errorf("ParseSeverity(%q) returned false", s)
+		}
+	}
+	if _, ok := ParseSeverity("invalid"); ok {
+		t.Errorf("ParseSeverity(invalid) returned true")
+	}
+	if _, err := LoadBaseline(filepath.Join(dir, "missing.json")); err == nil {
+		t.Errorf("expected error loading missing baseline")
+	}
+	badPath := filepath.Join(dir, "corrupt.json")
+	_ = os.WriteFile(badPath, []byte("{bad"), 0o600)
+	if _, err := LoadBaseline(badPath); err == nil {
+		t.Errorf("expected error loading corrupt baseline")
 	}
 }

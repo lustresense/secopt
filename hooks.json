@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./bin/secopt.exe hook --host agy --event pre",
+            "command": "./bin/secopt hook --host agy --event pre",
             "timeout": 10
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./bin/secopt.exe hook --host agy --event post",
+            "command": "./bin/secopt hook --host agy --event post",
             "timeout": 10
           }
         ]
@@ -27,7 +27,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "./bin/secopt.exe hook --host agy --event stop",
+        "command": "./bin/secopt hook --host agy --event stop",
         "timeout": 20
       }
     ]

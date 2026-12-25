@@ -291,3 +291,71 @@ func TestRunAdvisoryLintDoesNotSetTampered(t *testing.T) {
 		t.Fatalf("expected 1 MEDIUM advisory finding, got %+v", res.Findings)
 	}
 }
+
+func TestRunSemanticConfigInitTightenWeakenAndMalformed(t *testing.T) {
+	dir := t.TempDir()
+	git := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v failed: %v: %s", args, err, string(out))
+		}
+	}
+	git("init", "-q")
+	git("config", "user.email", "test@lustresense.me")
+	git("config", "user.name", "Test")
+	_ = os.WriteFile(filepath.Join(dir, "README.md"), []byte("ok\n"), 0o600)
+	git("add", "README.md")
+	git("commit", "-q", "-m", "init")
+
+	// Argument injection ref rejected.
+	if _, err := Run(context.Background(), Options{Root: dir, BaseRef: "--evil"}); err == nil {
+		t.Errorf("expected BaseRef starting with '-' to be rejected")
+	}
+
+	// Starter .secopt.json staged -> Tampered MUST be false (0 findings).
+	starter := "{\n  \"fail_on\": \"high\",\n  \"include_tests\": false,\n  \"max_file_bytes\": 2097152,\n  \"ignore_paths\": [],\n  \"disable_rules\": [],\n  \"severity_overrides\": {},\n  \"force_languages\": [],\n  \"custom_rules\": []\n}\n"
+	_ = os.WriteFile(filepath.Join(dir, ".secopt.json"), []byte(starter), 0o600)
+	git("add", ".secopt.json")
+	res, err := Run(context.Background(), Options{Root: dir, Staged: true})
+	if err != nil {
+		t.Fatalf("Run staged starter config failed: %v", err)
+	}
+	if res.Tampered || len(res.Findings) != 0 {
+		t.Fatalf("starter .secopt.json must not tamper: tampered=%v findings=%+v", res.Tampered, res.Findings)
+	}
+	git("commit", "-q", "-m", "starter config")
+
+	// Tightening fail_on high -> medium -> Tampered MUST be false.
+	tight := "{\n  \"fail_on\": \"medium\",\n  \"disable_rules\": [],\n  \"ignore_paths\": [],\n  \"severity_overrides\": {}\n}\n"
+	_ = os.WriteFile(filepath.Join(dir, ".secopt.json"), []byte(tight), 0o600)
+	git("add", ".secopt.json")
+	res, err = Run(context.Background(), Options{Root: dir, Staged: true})
+	if err != nil || res.Tampered {
+		t.Fatalf("tightening config must not tamper: err=%v tampered=%v findings=%+v", err, res.Tampered, res.Findings)
+	}
+	git("commit", "-q", "-m", "tighten")
+
+	// BaseRef comparison when weakening via commit -> Tampered MUST be true.
+	weak := "{\n  \"fail_on\": \"critical\",\n  \"disable_rules\": [\"SAST-004\"],\n  \"ignore_paths\": [\"src/**\"],\n  \"severity_overrides\": {\"JS-001\": \"low\"}\n}\n"
+	_ = os.WriteFile(filepath.Join(dir, ".secopt.json"), []byte(weak), 0o600)
+	git("add", ".secopt.json")
+	git("commit", "-q", "-m", "weaken")
+	res, err = Run(context.Background(), Options{Root: dir, BaseRef: "HEAD~1"})
+	if err != nil || !res.Tampered {
+		t.Fatalf("expected BaseRef weakening tamper=true, got err=%v res=%+v", err, res)
+	}
+
+	// Malformed JSON containing disable_rules falls back to fail-closed regex -> Tampered true.
+	_ = os.WriteFile(filepath.Join(dir, ".secopt.json"), []byte("{\"disable_rules\": [\"SAST-001\""), 0o600)
+	res, err = Run(context.Background(), Options{Root: dir})
+	if err != nil || !res.Tampered {
+		t.Fatalf("expected malformed JSON fallback tamper=true, got err=%v res=%+v", err, res)
+	}
+
+	// Standalone DetectTamperSuppressions ignores empty starter lines but catches non-empty.
+	starterDiff := "+++ b/.secopt.json\n@@ -0,0 +1,4 @@\n+  \"disable_rules\": [],\n+  \"ignore_paths\": [],\n+  \"severity_overrides\": {}\n"
+	if got := DetectTamperSuppressions(starterDiff); len(got) != 0 {
+		t.Fatalf("expected 0 findings on standalone starter empty config diff, got %+v", got)
+	}
+}
